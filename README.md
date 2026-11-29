@@ -9,7 +9,7 @@
 
 **MedNex** is a full-stack, ethical healthcare companion platform engineered to bridge critical clinical navigation, health literacy, and doctor triage gaps across Bangladesh, with a localized deployment focused on the **Khulna Metropolitan & Divisional area**.
 
-This repository contains the complete codebase, system architecture blueprints, database schemas, UML modeling diagrams, and academic deliverables required for **Phase 2: System Design & Software Architecture**.
+This repository contains the complete codebase, system architecture blueprints, database schemas, UML modeling diagrams, UI/UX wireframes, development planning, and academic deliverables for **Phase 2 (System Design & Software Architecture)** and **Phase 3 (UI/UX Design & Development Planning)**.
 
 ### 🌟 Core Clinical Tenets
 1. **Zero-Hallucination Verified Registry:** Doctor profiles, BMDC registration numbers, regional hospitals, and emergency ambulance contacts are sourced exclusively from authenticated registries (Khulna Medical College Hospital, Sheikh Abu Naser Specialized Hospital, Gazi Medical, City Medical).
@@ -24,6 +24,7 @@ This repository contains the complete codebase, system architecture blueprints, 
 - **Team Name / Identifier:** `CSE4104-7F-T01`
 - **Section:** `7F`
 - **Assigned Repository:** [https://github.com/indro75/cse4104-7f-t01-MedNex.git](https://github.com/indro75/cse4104-7f-t01-MedNex.git)
+- **Figma UI Prototype (`CSE4104-7F-T01_MedNex_UI`):** [Open Interactive Figma Board](https://www.figma.com/design/DolIuAVa4rgbF5mz5S6E13/CSE4104-7F-T01_MedNex_UI?node-id=0-1&t=yOWnZGhPYuf1ukPn-1)
 - **Primary Regional Hub:** Khulna Division, Bangladesh
 
 ### Members & Responsibilities
@@ -54,15 +55,20 @@ cse4104-7f-t01-MedNex/
 ├── database/                   # PostgreSQL relational database persistence
 │   ├── schema.sql              # Complete DDL relational schema for all 9 tables
 │   └── README.md               # Persistence layer overview & data dictionary
+├── design/                     # UI/UX wireframes, user flow & development plan PDFs
+│   ├── CSE4104-7F-T01_Wireframes.pdf      # High-resolution Desktop & Mobile UI blueprints
+│   ├── CSE4104-7F-T01_UserFlow.pdf        # End-to-End User Flow & Safety Navigation
+│   └── CSE4104-7F-T01_DevelopmentPlan.pdf # 6-Week Roadmap, Task Matrix & Tech Stack
 ├── documentation/              # Formal academic specifications & submission PDFs
-│   └── CSE4104-7F-T01_SystemDesign.pdf # Master Combined System Design Document (A4)
+│   ├── CSE4104-7F-T01_SystemDesign.pdf # Master System Design & Architecture PDF
+│   └── CSE4104-7F-T01_UIDesign.pdf     # Master UI/UX Design & Development Plan PDF
 ├── diagrams/                   # High-resolution standalone diagram exports (PDF)
 │   ├── CSE4104-7F-T01_ArchitectureDiagram.pdf # 4-Tier Enterprise Architecture Diagram
 │   ├── CSE4104-7F-T01_ERDiagram.pdf           # Entity Relationship Diagram (9 tables)
 │   ├── CSE4104-7F-T01_UseCaseDiagram.pdf      # UML Use Case Diagram (4 actors, 14 UCs)
 │   ├── CSE4104-7F-T01_ActivityDiagram.pdf     # UML Activity Diagram (Triage & Booking)
 │   └── CSE4104-7F-T01_AIWorkflowDiagram.pdf   # AI Integration & Inference Pipeline
-└── README.md                   # Repository guide and roadmap
+└── README.md                   # Repository guide, setup instructions & weekly roadmap
 ```
 
 ---
@@ -73,7 +79,11 @@ All deliverables follow the official course naming convention (`CSE4104-7F-T01_*
 
 | Deliverable | File Path | Format | Description |
 | :--- | :--- | :---: | :--- |
-| **Master System Design Document** | [`documentation/CSE4104-7F-T01_SystemDesign.pdf`](./documentation/CSE4104-7F-T01_SystemDesign.pdf) | PDF (A4) | **Comprehensive Master PDF** combining Cover Page, Team Info, Project Info, Architecture, ERD, Use Case, Activity Diagram, API Design, AI Workflow, and References. |
+| **UI/UX Design & Development Plan** | [`documentation/CSE4104-7F-T01_UIDesign.pdf`](./documentation/CSE4104-7F-T01_UIDesign.pdf) | PDF (A4) | **Phase 3 Master PDF** combining Cover Page, Team Matrix, Design Tokens, Figma Overview, 13 Desktop + 4 Mobile Wireframes, User Flow Diagram, Weeks 06–11 Roadmap, and Final Tech Stack. |
+| **UI Wireframes Showcase** | [`design/CSE4104-7F-T01_Wireframes.pdf`](./design/CSE4104-7F-T01_Wireframes.pdf) | PDF | Standalone Figma overview (`CSE4104-7F-T01_MedNex_UI`) + enlarged Desktop & 390px Mobile screen blueprints. |
+| **End-to-End User Flow Diagram** | [`design/CSE4104-7F-T01_UserFlow.pdf`](./design/CSE4104-7F-T01_UserFlow.pdf) | PDF | Complete navigation map covering Onboarding, JWT Auth, Gemini AI Triage, `<50ms` 999 Override, Doctor Serials & Admin Audit. |
+| **Development Plan & Tech Stack** | [`design/CSE4104-7F-T01_DevelopmentPlan.pdf`](./design/CSE4104-7F-T01_DevelopmentPlan.pdf) | PDF | 6-Week Gantt timeline (Weeks 06–11), per-member task matrix, and confirmed Node/Express/React/PostgreSQL/Gemini stack. |
+| **Master System Design Document** | [`documentation/CSE4104-7F-T01_SystemDesign.pdf`](./documentation/CSE4104-7F-T01_SystemDesign.pdf) | PDF (A4) | **Phase 2 Master PDF** combining Architecture, ERD, Use Case, Activity Diagram, API Design, AI Workflow, and References. |
 | **System Architecture Diagram** | [`diagrams/CSE4104-7F-T01_ArchitectureDiagram.pdf`](./diagrams/CSE4104-7F-T01_ArchitectureDiagram.pdf) | PDF | 4-Tier Enterprise Architecture: React SPA, Express API, Gemini AI Engine & PostgreSQL Persistence. |
 | **Entity Relationship Diagram (ERD)** | [`diagrams/CSE4104-7F-T01_ERDiagram.pdf`](./diagrams/CSE4104-7F-T01_ERDiagram.pdf) | PDF | Complete 9-table normalized schema with Primary Keys, Foreign Keys, Unique Keys, and 1:N cardinalities. |
 | **Updated UML Use Case Diagram** | [`diagrams/CSE4104-7F-T01_UseCaseDiagram.pdf`](./diagrams/CSE4104-7F-T01_UseCaseDiagram.pdf) | PDF | All 4 actors (Patient, Doctor, Emergency 999, Admin) across 14 use cases with `<<extend>>` and `<<include>>` links. |
@@ -136,17 +146,18 @@ The MedNex system architecture follows a decoupled 4-tier topology:
 
 ---
 
-## 📅 Development Roadmap Progress (Days 1–6 Completed)
+## 📅 Development Planning & Weekly Roadmap (Weeks 06–11)
 
-| Phase / Day | Status | Scope & Deliverables |
-| :---: | :---: | :--- |
-| **Day 01–02** | **Done** | Express REST API foundation, security headers (`helmet`), `/api/health` diagnostics, PostgreSQL / Supabase connection pooling, 9 relational schema tables, and DB init runners. |
-| **Day 03–04** | **Done** | `UserModel` repository, bcryptjs password hashing, JWT token signing, strict/optional auth middlewares, and full `/api/auth` router with 32 passing automated tests. |
-| **Day 05–06** | **Current** | `DoctorModel` and `HospitalModel` repositories, coordinates validator, idempotent Khulna healthcare seeder populating real BMDC specialists across 11 clinical disciplines, and `/api/health/seed-status`. |
-| **Day 07–10** | **Upcoming** | Doctor directory & filtering API, hospital/ambulance locator, and sequential chamber serial booking engine. |
-| **Day 11–13** | **Upcoming** | Google Gemini AI integration, clinical prompt templates, deterministic red-flag regex rules, and CPR metronome. |
-| **Day 14–16** | **Upcoming** | Multipart file upload with `multer`, multimodal lab report OCR analyzer, and Bangladeshi pharmaceutical catalog. |
-| **Day 17–20** | **Upcoming** | Drug interaction matrix, medicine package image identifier, BMI vitals tracker, automated integration tests, and Render cloud deployment. |
+> **Completed Foundations:** Backend Days 01–06 (Express server, PostgreSQL/Supabase 9-table DDL, JWT/bcryptjs Auth API, Doctor/Hospital models & Khulna Seeder) and Frontend Days 01–03 (React 18 + Vite 6 + Tailwind CSS 3 Design System, `AuthContext` & `HealthContext`).
+
+| Week | Sprint Focus | Modules & Deliverables | Primary Leads |
+| :---: | :--- | :--- | :--- |
+| **Week 06** | **Core Directories & Auth/ER UI** | Backend Doctor/Hospital/Ambulance filtering APIs (Days 07–09); Frontend Login, Signup, Profile & Emergency ER pages (Days 04–06). | Indrojit, Sristy, Jannatun |
+| **Week 07** | **Maps, Booking & Dashboard** | Sequential Chamber Serial Booking API (`POST /api/appointments`, Day 10); Leaflet.js Khulna map, Doctor Directory, Serial Modal & Dashboard (Days 07–10). | Sristy & Indrojit |
+| **Week 08** | **Gemini AI & Safety Rules** | Google Gemini API (`@google/genai`) + `<50ms` Red-Flag Regex Guard (`POST /api/symptoms/analyze`, Days 11–12); SVG Body Map, Triage UI & 999 Modal (Days 11–14). | Towfiq, Indrojit, Sristy |
+| **Week 09** | **Diagnostics, CPR, Pharma & BMI** | First-Aid API, `multer` + Gemini Vision Lab OCR, BD Medicine seed & Interaction Matrix, BMI API; CPR Metronome, Recharts & Admin panel (Days 13–20). | All 4 Members |
+| **Week 10** | **Testing, Safety & QA Audit** | `node --test` + `supertest` + Postman suites, latency checks (`<300ms` REST), 360px–4K responsive & WCAG 2.1 AA contrast audit, offline fallback QA. | All 4 Members |
+| **Week 11** | **Cloud Deployment & Demo** | Production Supabase PostgreSQL seeding, Render Express deployment, Vercel React SPA deployment, final docs & presentation rehearsal. | Indrojit & All |
 
 ---
 
@@ -157,6 +168,20 @@ The MedNex system architecture follows a decoupled 4-tier topology:
 - npm (v9+)
 - PostgreSQL / Supabase instance (optional; in-memory fallback enabled for offline testing)
 
+### Environment Configuration (`backend/.env`)
+Copy [`backend/.env.example`](./backend/.env.example) to `backend/.env` and configure:
+```env
+PORT=5000
+NODE_ENV=development
+CLIENT_URL=http://localhost:5173
+DATABASE_URL=postgresql://postgres:postgres@localhost:5432/mednex
+SUPABASE_URL=https://your-project.supabase.co
+SUPABASE_ANON_KEY=your-supabase-anon-key-here
+JWT_SECRET=your-secret-key
+JWT_EXPIRES_IN=24h
+GEMINI_API_KEY=your-gemini-api-key-here
+```
+
 ### Setup & Execution
 ```bash
 # 1. Clone repository
@@ -166,12 +191,13 @@ cd cse4104-7f-t01-MedNex
 # 2. Setup and run backend
 cd backend
 npm install
-npm run db:init     # Initialize database tables
+npm run db:init     # Initialize 9 PostgreSQL tables
 npm run db:seed     # Seed Khulna healthcare facilities & BMDC specialists
-npm run dev         # Starts server on http://localhost:5000
+npm run dev         # Starts Express server on http://localhost:5000
 
 # 3. Run automated tests
-npm test
+npm test            # Backend unit & API tests
+npm --prefix ../frontend test   # Frontend verification tests
 
 # 4. Setup and run frontend
 cd ../frontend
