@@ -62,6 +62,8 @@ cse4104-7f-t01-MedNex/
 ├── documentation/              # Formal academic specifications & submission PDFs
 │   ├── CSE4104-7F-T01_SystemDesign.pdf # Master System Design & Architecture PDF
 │   └── CSE4104-7F-T01_UIDesign.pdf     # Master UI/UX Design & Development Plan PDF
+├── postman/                    # Postman API testing collection & environment scripts
+│   └── CSE4104-7F-T01_APICollection.json # Exported v2.1 API test collection (25+ requests)
 ├── diagrams/                   # High-resolution standalone diagram exports (PDF)
 │   ├── CSE4104-7F-T01_ArchitectureDiagram.pdf # 4-Tier Enterprise Architecture Diagram
 │   ├── CSE4104-7F-T01_ERDiagram.pdf           # Entity Relationship Diagram (9 tables)
@@ -148,7 +150,7 @@ The MedNex system architecture follows a decoupled 4-tier topology:
 
 ## 📅 Development Planning & Weekly Roadmap (Weeks 06–11)
 
-> **Completed Foundations:** Backend Days 01–06 (Express server, PostgreSQL/Supabase 9-table DDL, JWT/bcryptjs Auth API, Doctor/Hospital models & Khulna Seeder) and Frontend Days 01–03 (React 18 + Vite 6 + Tailwind CSS 3 Design System, `AuthContext` & `HealthContext`).
+> **Completed Foundations:** Backend Week 06 Core Implementation (Express server, PostgreSQL/Supabase 9-table DDL with CHECK validations & RBAC, JWT/bcryptjs Auth with session revocation, Doctors, Hospitals, Ambulances, Appointments serial queue, Medicines & Drug Interactions, BMI APIs, and Postman collection) and Frontend Days 01–03 (React 18 + Vite 6 + Tailwind CSS 3 Design System, `AuthContext` & `HealthContext`).
 
 | Week | Sprint Focus | Modules & Deliverables | Primary Leads |
 | :---: | :--- | :--- | :--- |

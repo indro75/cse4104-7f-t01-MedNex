@@ -7,9 +7,10 @@
 
 ## 👥 Project & Team Information
 
-- **Course:** CSE 4104 – Software Development III
-- **Team Name:** `CSE4104-7F-T01` (Section 7F)
+- **Course:** CSE 4104 – Software Development III (Section 7F)
+- **Team Identifier:** `CSE4104-7F-T01`
 - **Backend Architecture & Development Lead:** **Indrojit Sana** (`11230321391`)
+- **Database Design Lead:** **Jannatun Nayim Shorno** (`11230321382`)
 - **Assigned Repository:** [https://github.com/indro75/cse4104-7f-t01-MedNex.git](https://github.com/indro75/cse4104-7f-t01-MedNex.git)
 - **Primary Regional Hub:** Khulna Division, Bangladesh
 
@@ -19,69 +20,140 @@
 
 > **"MedNex serves as an initial assistance and informational tool. It does not replace professional medical consultation, provide clinical diagnoses, or prescribe medication."**
 
-- Acute red-flag emergency symptoms suppress conversational flows and prompt the user to call Bangladesh National Emergency **999**.
-- Doctor profiles and chamber details reflect verified medical practitioners and regional hospitals in Khulna (KMCH, Gazi Medical, Sheikh Abu Naser Specialized, City Medical).
+- Every outbound HTTP response automatically includes `X-Medical-Disclaimer`, `X-Deployment-Hub`, and `X-Emergency-Hotline: 999`.
+- Zero-Hallucination Registry: All doctors, BMDC registration numbers, chambers, hospitals, ambulances, and Bangladeshi pharmaceuticals are served exclusively from verified PostgreSQL records.
 
 ---
 
-## 📅 20-Day / 20-Commit Backend Development Roadmap
+## 🏗️ Backend Architecture & Folder Structure
 
-| Day / Commit | Focus Area | Deliverables & Scope |
-| :---: | :--- | :--- |
-| **Day 01** *(Done)* | **Node.js/Express Foundation** | Express server setup, environment config (`dotenv`), CORS, security headers (`helmet`), persistent safety disclaimer headers (`X-Medical-Disclaimer`), `/` root and `/api/health` diagnostics endpoints, and unit test suite. |
-| **Day 02** *(Done)* | **Database Connection (PostgreSQL / Supabase)** | Database client configuration (`pg.Pool` & Supabase), connection pooling, DDL schema for all 9 relational tables (`src/database/schema.sql`), database initialization runner (`npm run db:init`), `/api/health/db` endpoint, and automated test suite. |
-| **Day 03** *(Done)* | **User Data Model & Auth Security** | `UserModel` repository with PostgreSQL/fallback support, password hashing with `bcryptjs`, JWT token signing & verification (`jsonwebtoken`), strict & optional authentication middlewares (`authenticate`, `optionalAuth`), input sanitization/validators, and comprehensive test suite. |
-| **Day 04** *(Done)* | **Authentication REST API** | Complete `/api/auth` controller and router: registration (`/register`), login (`/login`), 1-Click Demo Patient authentication (`/demo-login`), user profile (`GET /profile`), profile updates (`PUT /profile`), logout (`/logout`), and 32 passing automated tests. |
-| **Day 05** *(Done)* | **Doctor & Hospital Data Schemas** | Relational models and repositories for verified doctors (`DoctorModel` with BMDC registration, chamber info, specialty/area filters) and regional hospitals (`HospitalModel` with ICU status, 24/7 ER numbers, bed counts), coordinates validator, and 43 passing automated tests. |
-| **Day 06** *(Current)* | **Khulna Medical Data Seeder** | Seeder engine (`src/database/seed.js`, `npm run db:seed`) populating verified Khulna healthcare facilities (KMCH, Gazi Medical, Sheikh Abu Naser, City Medical) and BMDC specialist doctors across 11 clinical specialties, idempotent seeding, and `/api/health/seed-status` endpoint. |
-| **Day 07** | **Doctor Directory & Filtering API** | `GET /api/doctors` with multi-criteria filtering by medical specialty, Khulna area (Sadar, Sonadanga, Boyra, etc.), and maximum fee. |
-| **Day 08** | **Hospital & Emergency Services API** | `GET /api/hospitals` with emergency hotline, ICU status, emergency ward capabilities, and map coordinates for Leaflet.js. |
-| **Day 09** | **Ambulance Service Directory API** | `GET /api/ambulances` with 24/7 fleet contacts, equipment (Oxygen, ICU, BLS), coverage areas, and 999 hotline integration. |
-| **Day 10** | **Chamber Serial Booking API** | `POST /api/appointments` and `GET /api/appointments/my` for patient chamber serial booking with queue position and estimated reporting time. |
-| **Day 11** | **Google Gemini AI Client & Safety Rules** | Gemini API client setup (`@google/genai`), clinical prompt engineering templates, and emergency keyword interception rules (< 50ms). |
-| **Day 12** | **AI Symptom Analysis & Specialty Triage** | `POST /api/symptoms/analyze` utilizing Gemini AI to evaluate patient symptoms, determine urgency level, and recommend the appropriate medical specialty. |
-| **Day 13** | **Clinical First-Aid Guidance API** | `GET /api/first-aid` providing reviewed medical protocols for common emergencies (Burns, Choking, Bleeding, Bites) with DOs and DON'Ts. |
-| **Day 14** | **Multipart File Upload Infrastructure** | Secure file upload handling using `multer` with MIME-type filtering for diagnostic report PDFs/images and medicine photos. |
-| **Day 15** | **AI Medical Report Analyzer API** | `POST /api/reports/analyze` extracting diagnostic biomarkers (CBC, Lipid, Blood Sugar, LFT) via Gemini Multimodal AI and generating plain-language summaries. |
-| **Day 16** | **Bangladeshi Pharmaceutical Catalog & Seeder** | Medicine database schema and seed data covering major Bangladeshi brands (Square, Beximco, Incepta) with generic names, indications, and prices. |
-| **Day 17** | **Medicine Search & Information API** | `GET /api/medicines/search` endpoint searching by brand name or generic name with dosage, precautions, and side effects. |
-| **Day 18** | **AI Medicine Packaging Image Identifier** | `POST /api/medicines/identify-image` identifying medicines from uploaded box or blister strip photos via Gemini Vision API. |
-| **Day 19** | **Fitness Assessment (BMI Calculator) API** | `POST /api/fitness/bmi` calculating Body Mass Index, WHO category, health suggestions, and recording longitudinal vitals logs. |
-| **Day 20** | **End-to-End API Integration & Deployment** | Automated test suite with Postman collection export, production environment hardening, and Render backend deployment setup. |
-
----
-
-## 🚀 Day 1 Setup & Execution
-
-### 1. Requirements
-- Node.js (v18+ or v20+)
-- npm (v9+)
-
-### 2. Installation
-```bash
-# Navigate to backend directory
-cd backend
-
-# Install dependencies
-npm install
+```text
+backend/
+├── server.js                      # Express server bootstrap, DB health check & auto-seeder
+├── package.json                   # Dependencies & npm scripts (start, dev, db:init, db:seed, test)
+├── .env.example                   # Environment configuration template
+└── src/
+    ├── app.js                     # Express app, Helmet, CORS, safety headers, routers & error handlers
+    ├── config/
+    │   ├── env.js                 # Environment variable loader
+    │   └── db.js                  # PostgreSQL (pg.Pool) & Supabase connection pool + diagnostics
+    ├── controllers/               # Request handlers & business logic
+    │   ├── ambulanceController.js # 24/7 Khulna ambulance fleet lookup
+    │   ├── appointmentController.js # Sequential chamber serial booking & doctor queue
+    │   ├── authController.js      # Register, login, demo-login, logout (JWT revocation)
+    │   ├── doctorController.js    # Khulna doctor filters & Admin BMDC verification
+    │   ├── fitnessController.js   # WHO BMI, BMR, hydration target & longitudinal logs
+    │   ├── hospitalController.js  # Khulna hospitals & 24/7 ICU emergency wards
+    │   ├── medicineController.js  # Bangladeshi pharma search & drug interaction check
+    │   └── userController.js      # User profile & health timeline JSON export
+    ├── data/
+    │   ├── khulnaMedicalData.js   # Verified Khulna hospitals (8), BMDC doctors (13), ambulances (6)
+    │   └── medicineData.js        # Bangladeshi commercial medicines (12) & interaction rules (6)
+    ├── database/
+    │   ├── schema.sql             # Complete 9-table DDL with PKs, FKs, CHECK validations & indexes
+    │   ├── initDb.js              # Database schema initializer & safe migrations (npm run db:init)
+    │   └── seed.js                # Idempotent Khulna & starter account seeder (npm run db:seed)
+    ├── middlewares/
+    │   ├── authMiddleware.js      # JWT verification, token revocation check & RBAC authorize()
+    │   ├── errorHandler.js        # Global 400/401/403/404/409/500/503 PostgreSQL & JSON error handler
+    │   └── safetyHeaders.js       # Global X-Medical-Disclaimer header injector
+    ├── models/                    # Dual-mode PostgreSQL repositories (with offline test fallback)
+    │   ├── ambulanceModel.js
+    │   ├── appointmentModel.js
+    │   ├── bmiLogModel.js
+    │   ├── doctorModel.js
+    │   ├── healthActivityModel.js
+    │   ├── hospitalModel.js
+    │   ├── medicineModel.js
+    │   └── userModel.js
+    ├── routes/                    # Modular Express REST routers
+    │   ├── ambulanceRoutes.js
+    │   ├── appointmentRoutes.js
+    │   ├── authRoutes.js
+    │   ├── doctorRoutes.js
+    │   ├── fitnessRoutes.js
+    │   ├── healthRoutes.js
+    │   ├── hospitalRoutes.js
+    │   ├── medicineRoutes.js
+    │   └── userRoutes.js
+    └── utils/
+        ├── medicalValidators.js   # GPS coordinate, BMDC doctor & hospital validators
+        ├── security.js            # bcryptjs hashing, JWT signing/verification & token blacklist
+        └── validators.js          # Request payload validation (Auth, Appointments, BMI, Drugs)
 ```
 
-### 3. Running the Server
-```bash
-# Production mode
-npm start
+---
 
-# Development mode with hot-reload
+## 🌐 Implemented REST API Endpoints (Week 06 Core Backend)
+
+### 1. System Diagnostics
+- `GET /` — Platform identity, endpoint index, and clinical safety notice
+- `GET /api/health` — Server uptime and database/service readiness
+- `GET /api/health/db` — Live PostgreSQL connection and latency check
+- `GET /api/health/seed-status` — Seeded Khulna registry coverage counts
+
+### 2. Authentication & Role-Based Authorization (`/api/auth`)
+- `POST /api/auth/register` — Register patient account (`bcryptjs` password hash + JWT)
+- `POST /api/auth/login` — Authenticate credentials and issue 24h JWT
+- `POST /api/auth/demo-login` — 1-Click Demo login (`patient`, `doctor`, or `admin` role)
+- `POST /api/auth/logout` — Invalidate active Bearer JWT session
+- `GET /api/auth/profile` & `PUT /api/auth/profile` — Protected user profile routes
+
+### 3. User Profile & Clinical Timeline (`/api/users`)
+- `GET /api/users/profile` — Retrieve authenticated patient profile
+- `PUT /api/users/profile` — Update blood group, emergency contact, allergies & chronic ailments
+- `GET /api/users/activities` — View chronological patient medical timeline
+- `GET /api/users/activities/export` — Download standardized JSON health history export
+
+### 4. Khulna Verified Doctors (`/api/doctors`)
+- `GET /api/doctors` — Filter by `specialty`, `area`, `max_fee`, `search`, `verified`
+- `GET /api/doctors/specialties` — List covered clinical specialties
+- `GET /api/doctors/areas` — List Khulna neighborhoods
+- `GET /api/doctors/:id` — Lookup by Doctor ID or BMDC registration number
+- `POST /api/doctors` — *(Admin RBAC)* Register new verified BMDC specialist
+- `PATCH /api/doctors/:id/verify` — *(Admin RBAC)* Toggle verification badge
+
+### 5. Hospitals & 24/7 Emergency Ambulances (`/api/hospitals`, `/api/ambulances`)
+- `GET /api/hospitals` — Filter Khulna hospitals by `area`, `has_icu`, `has_emergency_ward`, `type`
+- `GET /api/hospitals/emergency` — List 24/7 ICU & Emergency Departments
+- `GET /api/hospitals/:id` — Single hospital details
+- `GET /api/ambulances` — Filter 24/7 fleets by `type`, `has_oxygen`, `has_ventilator`, `area`
+- `GET /api/ambulances/:id` — Single ambulance dispatch details
+
+### 6. Chamber Serial Appointments (`/api/appointments`)
+- `POST /api/appointments` — *(Protected)* Book sequential chamber serial & compute reporting time
+- `GET /api/appointments/my` — *(Protected)* View patient's serial reservations
+- `GET /api/appointments/doctor/:doctorId` — *(Doctor/Admin RBAC)* View chamber serial queue
+- `GET /api/appointments/:id` — *(Owner/Admin)* View appointment detail
+- `PATCH /api/appointments/:id/cancel` & `DELETE /api/appointments/:id` — *(Owner/Admin)* Cancel booking
+
+### 7. Medicines, Drug Interactions & Fitness/BMI (`/api/medicines`, `/api/fitness`)
+- `GET /api/medicines/search` — Search Bangladeshi brands/generics (`Napa`, `Seclo`, `Ciprocin`)
+- `GET /api/medicines/:id` — Detailed medicine monograph
+- `POST /api/medicines/interact` — Reciprocal drug-drug contraindication check
+- `POST /api/fitness/bmi` — Calculate WHO BMI, BMR, daily hydration target (auto-logs if authenticated)
+- `GET /api/fitness/bmi-history` — *(Protected)* Retrieve longitudinal BMI & weight entries
+
+> **Planned Next Sprint (Weeks 08–09):** Google Gemini AI Symptom Triage (`POST /api/symptoms/analyze`), Multimodal Lab Report OCR (`POST /api/reports/analyze`), Medicine Box Vision Identification (`POST /api/medicines/identify-image`), and Clinical First-Aid Protocols (`GET /api/first-aid`).
+
+---
+
+## 🚀 Setup, Database Init & Testing
+
+```bash
+cd backend
+npm install
+
+# 1. Configure backend/.env with your PostgreSQL or Supabase DATABASE_URL
+# 2. Initialize all 9 relational tables, foreign keys, CHECK constraints & indexes:
+npm run db:init
+
+# 3. Seed Khulna hospitals, BMDC doctors, 24/7 ambulances, medicines & demo accounts:
+npm run db:seed
+
+# 4. Run full automated API & validation test suite (73 passing tests):
+npm test
+
+# 5. Start development server on http://localhost:5000:
 npm run dev
 ```
-*Server launches on `http://localhost:5000`.*
-
-### 4. Running Automated Tests
-```bash
-npm test
-```
-*Runs native Node.js tests verifying root and health check endpoints.*
-
-### 5. Verified Endpoints
-- **Root API Info:** `GET http://localhost:5000/`
-- **System Health Diagnostics:** `GET http://localhost:5000/api/health`

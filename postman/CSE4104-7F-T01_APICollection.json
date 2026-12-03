@@ -1,0 +1,655 @@
+{
+  "info": {
+    "_postman_id": "c5e41047-f001-4med-nex0-000000000001",
+    "name": "CSE4104-7F-T01 MedNex Backend API Collection",
+    "description": "Complete RESTful API collection for MedNex – AI-Powered Healthcare Assistance & Doctor Recommendation System (Team CSE4104-7F-T01, Section 7F, Backend Lead: Indrojit Sana 11230321391).\n\nCovers:\n1. System Health & Database Diagnostics\n2. Authentication, JWT Sessions & Role-Based Access Control\n3. User Profile & Health Activity Timeline\n4. Khulna Verified Doctors Directory (BMDC Registry)\n5. Khulna Hospitals & 24/7 Emergency Departments\n6. 24/7 Emergency Ambulance Fleets (999 Dispatch)\n7. Chamber Serial Appointment Booking & Queue Management\n8. Bangladeshi Commercial Medicines & Drug Interaction Checker\n9. Fitness Check (WHO BMI & BMR Calculator)\n10. Error Handling & Validation Verification",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:5000",
+      "type": "string"
+    },
+    {
+      "key": "authToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "adminToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "doctorToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "appointmentId",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. System Health & Database Diagnostics",
+      "item": [
+        {
+          "name": "GET Root Platform Info",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/",
+              "host": ["{{baseUrl}}"],
+              "path": [""]
+            }
+          }
+        },
+        {
+          "name": "GET System Health Check",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/health",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "health"]
+            }
+          }
+        },
+        {
+          "name": "GET Database Connectivity Health",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/health/db",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "health", "db"]
+            }
+          }
+        },
+        {
+          "name": "GET Seeded Registry Status",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/health/seed-status",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "health", "seed-status"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Authentication & Authorization (JWT + RBAC)",
+      "item": [
+        {
+          "name": "POST Register Patient",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json.token) { pm.collectionVariables.set('authToken', json.token); }",
+                  "pm.test('Status code is 201', () => pm.response.to.have.status(201));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Rashedul Islam\",\n  \"email\": \"rashedul@khulna.org\",\n  \"password\": \"Patient@1234\",\n  \"phone\": \"01712345678\",\n  \"age\": 29,\n  \"gender\": \"Male\",\n  \"blood_group\": \"O+\",\n  \"city\": \"Khulna\",\n  \"emergency_contact\": \"01812345678\",\n  \"allergies\": [\"Dust\"],\n  \"chronic_conditions\": []\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/register",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "register"]
+            }
+          }
+        },
+        {
+          "name": "POST Login Patient",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json.token) { pm.collectionVariables.set('authToken', json.token); }",
+                  "pm.test('Status code is 200', () => pm.response.to.have.status(200));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"demo.patient@mednex.org\",\n  \"password\": \"DemoPatient@123\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "login"]
+            }
+          }
+        },
+        {
+          "name": "POST 1-Click Demo Patient Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json.token) { pm.collectionVariables.set('authToken', json.token); }",
+                  "pm.test('Demo login returns 200 & token', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(json.token).to.be.a('string');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{ \"role\": \"patient\" }" },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/demo-login",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "demo-login"]
+            }
+          }
+        },
+        {
+          "name": "POST Demo Admin Login (RBAC)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json.token) { pm.collectionVariables.set('adminToken', json.token); }"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{ \"role\": \"admin\" }" },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/demo-login",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "demo-login"]
+            }
+          }
+        },
+        {
+          "name": "POST Demo Doctor Login (RBAC)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json.token) { pm.collectionVariables.set('doctorToken', json.token); }"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{ \"role\": \"doctor\" }" },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/demo-login",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "demo-login"]
+            }
+          }
+        },
+        {
+          "name": "POST Logout & Revoke JWT",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{authToken}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/logout",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "logout"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. User Profile & Clinical Timeline",
+      "item": [
+        {
+          "name": "GET User Profile",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{authToken}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/api/users/profile",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "users", "profile"]
+            }
+          }
+        },
+        {
+          "name": "PUT Update User Profile",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{authToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"blood_group\": \"B+\",\n  \"emergency_contact\": \"01811223344\",\n  \"allergies\": [\"Penicillin\", \"Dust\", \"Shellfish\"],\n  \"chronic_conditions\": [\"Mild Asthma\"]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/users/profile",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "users", "profile"]
+            }
+          }
+        },
+        {
+          "name": "GET User Health Activities Timeline",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{authToken}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/api/users/activities",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "users", "activities"]
+            }
+          }
+        },
+        {
+          "name": "GET Export User Health Timeline JSON",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{authToken}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/api/users/activities/export",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "users", "activities", "export"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Khulna Verified Doctors Directory",
+      "item": [
+        {
+          "name": "GET All Verified Khulna Doctors",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/doctors",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "doctors"]
+            }
+          }
+        },
+        {
+          "name": "GET Filter Doctors (Cardiology, Sonadanga, Max 1000 BDT)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/doctors?specialty=Cardiology&area=Sonadanga&max_fee=1000",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "doctors"],
+              "query": [
+                { "key": "specialty", "value": "Cardiology" },
+                { "key": "area", "value": "Sonadanga" },
+                { "key": "max_fee", "value": "1000" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET Medical Specialties List",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/doctors/specialties",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "doctors", "specialties"]
+            }
+          }
+        },
+        {
+          "name": "GET Khulna Areas Covered",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/doctors/areas",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "doctors", "areas"]
+            }
+          }
+        },
+        {
+          "name": "GET Doctor Profile by ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/doctors/doc-a-48291",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "doctors", "doc-a-48291"]
+            }
+          }
+        },
+        {
+          "name": "POST Add Verified Doctor (Admin Only)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Dr. Kamrul Hasan\",\n  \"degrees\": \"MBBS, MD (Nephrology)\",\n  \"specialty\": \"Nephrology\",\n  \"designation\": \"Associate Professor\",\n  \"hospital\": \"Shaheed Sheikh Abu Naser Specialized Hospital\",\n  \"bmdc_reg_no\": \"A-71005\",\n  \"experience_years\": 13,\n  \"chamber_address\": \"City Diagnostic, Boyra, Khulna\",\n  \"area\": \"Boyra\",\n  \"consultation_fee\": 800,\n  \"visiting_hours\": \"5:00 PM - 8:30 PM\",\n  \"visiting_days\": \"Sat - Thu\",\n  \"phone\": \"+8801711887766\",\n  \"serial_phone\": \"+8801711887777\",\n  \"latitude\": 22.852,\n  \"longitude\": 89.535\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/doctors",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "doctors"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Hospitals & Emergency Ambulances (999)",
+      "item": [
+        {
+          "name": "GET All Khulna Hospitals",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/hospitals",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "hospitals"]
+            }
+          }
+        },
+        {
+          "name": "GET 24/7 Emergency & ICU Hospitals",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/hospitals/emergency",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "hospitals", "emergency"]
+            }
+          }
+        },
+        {
+          "name": "GET All 24/7 Khulna Ambulances",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/ambulances",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "ambulances"]
+            }
+          }
+        },
+        {
+          "name": "GET ICU Ambulances with Ventilator",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/ambulances?type=ICU&has_ventilator=true",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "ambulances"],
+              "query": [
+                { "key": "type", "value": "ICU" },
+                { "key": "has_ventilator", "value": "true" }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "6. Chamber Serial Appointments",
+      "item": [
+        {
+          "name": "POST Book Chamber Serial Appointment",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json.appointment && json.appointment.id) {",
+                  "  pm.collectionVariables.set('appointmentId', json.appointment.id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{authToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"doctor_id\": \"doc-a-48291\",\n  \"appointment_date\": \"2026-12-10\",\n  \"patient_name\": \"Tanvir Hasan\",\n  \"patient_phone\": \"01711000000\",\n  \"patient_age\": 34,\n  \"symptom_summary\": \"Occasional palpitations after exertion\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/appointments",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "appointments"]
+            }
+          }
+        },
+        {
+          "name": "GET My Booked Appointments",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{authToken}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/api/appointments/my",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "appointments", "my"]
+            }
+          }
+        },
+        {
+          "name": "GET Doctor Chamber Queue (Doctor/Admin Role)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{doctorToken}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/api/appointments/doctor/doc-a-48291",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "appointments", "doctor", "doc-a-48291"]
+            }
+          }
+        },
+        {
+          "name": "DELETE Cancel Chamber Appointment",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{authToken}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/api/appointments/{{appointmentId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "appointments", "{{appointmentId}}"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "7. Medicines & Drug Interactions",
+      "item": [
+        {
+          "name": "GET Search Medicines (Brand or Generic)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/medicines/search?q=Napa",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "medicines", "search"],
+              "query": [{ "key": "q", "value": "Napa" }]
+            }
+          }
+        },
+        {
+          "name": "POST Check Drug-Drug Interaction",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"drug1\": \"Ciprocin\",\n  \"drug2\": \"Entacyd Plus\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/medicines/interact",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "medicines", "interact"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "8. Fitness Check & BMI Logs",
+      "item": [
+        {
+          "name": "POST Calculate & Log BMI",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{authToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"weight_kg\": 72,\n  \"height_cm\": 173,\n  \"age\": 34,\n  \"gender\": \"Male\",\n  \"notes\": \"Morning weight check\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/fitness/bmi",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "fitness", "bmi"]
+            }
+          }
+        },
+        {
+          "name": "GET Patient BMI History",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{authToken}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/api/fitness/bmi-history",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "fitness", "bmi-history"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "9. Validation & Error Handling Verification",
+      "item": [
+        {
+          "name": "POST Registration Validation Error (400)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"A\",\n  \"email\": \"invalid-email\",\n  \"password\": \"123\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/register",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "register"]
+            }
+          }
+        },
+        {
+          "name": "GET Protected Profile Unauthorized (401)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/users/profile",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "users", "profile"]
+            }
+          }
+        },
+        {
+          "name": "POST Add Doctor with Patient Role Forbidden (403)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{authToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{}" },
+            "url": {
+              "raw": "{{baseUrl}}/api/doctors",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "doctors"]
+            }
+          }
+        },
+        {
+          "name": "GET Unknown Endpoint Not Found (404)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/unknown-resource",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "unknown-resource"]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
