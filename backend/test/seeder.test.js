@@ -5,13 +5,23 @@ const request = require('supertest');
 const app = require('../src/app');
 const DoctorModel = require('../src/models/doctorModel');
 const HospitalModel = require('../src/models/hospitalModel');
+const AmbulanceModel = require('../src/models/ambulanceModel');
+const MedicineModel = require('../src/models/medicineModel');
+const UserModel = require('../src/models/userModel');
+const BmiLogModel = require('../src/models/bmiLogModel');
+const HealthActivityModel = require('../src/models/healthActivityModel');
 const { seedKhulnaMedicalData } = require('../src/database/seed');
-const { VERIFIED_HOSPITALS, VERIFIED_DOCTORS } = require('../src/data/khulnaMedicalData');
+const { VERIFIED_HOSPITALS, VERIFIED_DOCTORS, VERIFIED_AMBULANCES } = require('../src/data/khulnaMedicalData');
 
 describe('MedNex Backend Day 6 – Khulna Medical Data Seeder', () => {
   beforeEach(() => {
     DoctorModel.clearMemoryStore();
     HospitalModel.clearMemoryStore();
+    AmbulanceModel.clearMemoryStore();
+    MedicineModel.clearMemoryStore();
+    UserModel.clearMemoryStore();
+    BmiLogModel.clearMemoryStore();
+    HealthActivityModel.clearMemoryStore();
   });
 
   test('verified datasets should contain comprehensive real-world Khulna data', () => {
@@ -20,6 +30,9 @@ describe('MedNex Backend Day 6 – Khulna Medical Data Seeder', () => {
 
     assert.ok(Array.isArray(VERIFIED_DOCTORS));
     assert.strictEqual(VERIFIED_DOCTORS.length, 13);
+
+    assert.ok(Array.isArray(VERIFIED_AMBULANCES));
+    assert.strictEqual(VERIFIED_AMBULANCES.length, 6);
 
     // Verify key hospitals exist
     const hospitalNames = VERIFIED_HOSPITALS.map((h) => h.name);

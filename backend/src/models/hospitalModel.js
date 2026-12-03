@@ -1,5 +1,5 @@
 const crypto = require('crypto');
-const { pool, query } = require('../config/db');
+const { pool, query, warnDbFallback } = require('../config/db');
 
 // In-memory hospital store fallback for offline/testing development
 const memoryHospitals = new Map();
@@ -84,7 +84,7 @@ class HospitalModel {
           duplicateError.statusCode = 409;
           throw duplicateError;
         }
-        console.warn(`[HospitalModel] DB write failed (${err.message}). Using memory store fallback.`);
+        warnDbFallback('HospitalModel', `DB write failed (${err.message})`);
       }
     }
 
@@ -103,9 +103,9 @@ class HospitalModel {
       try {
         const sql = `SELECT * FROM hospitals WHERE id = $1 LIMIT 1;`;
         const res = await query(sql, [id]);
-        if (res.rows.length > 0) return res.rows[0];
+        return res.rows[0] || null;
       } catch (err) {
-        console.warn(`[HospitalModel] DB query failed (${err.message}). Searching memory fallback.`);
+        warnDbFallback('HospitalModel', `DB query failed (${err.message})`);
       }
     }
 
@@ -162,7 +162,7 @@ class HospitalModel {
         const res = await query(sql, values);
         return res.rows;
       } catch (err) {
-        console.warn(`[HospitalModel] DB search failed (${err.message}). Querying memory fallback.`);
+        warnDbFallback('HospitalModel', `DB search failed (${err.message})`);
       }
     }
 
@@ -222,7 +222,7 @@ class HospitalModel {
         const res = await query(sql);
         return res.rows[0].total;
       } catch (err) {
-        console.warn(`[HospitalModel] DB count failed (${err.message}). Counting memory fallback.`);
+        warnDbFallback('HospitalModel', `DB count failed (${err.message})`);
       }
     }
     return memoryHospitals.size;

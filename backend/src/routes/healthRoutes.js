@@ -3,6 +3,9 @@ const config = require('../config/env');
 const { checkDbConnection } = require('../config/db');
 const DoctorModel = require('../models/doctorModel');
 const HospitalModel = require('../models/hospitalModel');
+const AmbulanceModel = require('../models/ambulanceModel');
+const MedicineModel = require('../models/medicineModel');
+const UserModel = require('../models/userModel');
 
 const router = express.Router();
 
@@ -17,10 +20,20 @@ router.get('/', (req, res) => {
     course: 'CSE 4104 – Software Development III',
     team: 'CSE4104-7F-T01',
     backendLead: 'Indrojit Sana (11230321391)',
-    version: '1.0.0-day06',
+    version: '1.0.0-week06',
     status: 'online',
     deploymentHub: config.deploymentHub,
     emergencyHotline: config.emergencyHotline,
+    endpoints: {
+      auth: '/api/auth',
+      users: '/api/users',
+      doctors: '/api/doctors',
+      hospitals: '/api/hospitals',
+      ambulances: '/api/ambulances',
+      appointments: '/api/appointments',
+      medicines: '/api/medicines',
+      fitness: '/api/fitness'
+    },
     disclaimer: config.medicalDisclaimer
   });
 });
@@ -41,7 +54,7 @@ router.get('/api/health', async (req, res) => {
     services: {
       apiGateway: 'operational',
       database: dbHealth.connected ? 'connected' : dbHealth.status,
-      geminiAi: config.geminiApiKey ? 'configured' : 'pending_api_key',
+      geminiAi: config.geminiApiKey && !config.geminiApiKey.includes('your-') ? 'configured' : 'pending_api_key',
       emergencyDialer: 'active (999)'
     },
     databaseDetails: {
@@ -68,13 +81,28 @@ router.get('/api/health/db', async (req, res) => {
 
 /**
  * @route   GET /api/health/seed-status
- * @desc    Inspect Khulna verified registry coverage
+ * @desc    Inspect Khulna verified registry coverage across database entities
  */
 router.get('/api/health/seed-status', async (req, res) => {
-  const totalDoctors = await DoctorModel.countDoctors();
-  const totalHospitals = await HospitalModel.countHospitals();
-  const specialties = await DoctorModel.getAllSpecialties();
-  const areas = await DoctorModel.getAllAreas();
+  const [
+    totalDoctors,
+    totalHospitals,
+    totalAmbulances,
+    totalMedicines,
+    totalInteractions,
+    totalUsers,
+    specialties,
+    areas
+  ] = await Promise.all([
+    DoctorModel.countDoctors(),
+    HospitalModel.countHospitals(),
+    AmbulanceModel.countAmbulances(),
+    MedicineModel.countMedicines(),
+    MedicineModel.countInteractions(),
+    UserModel.countUsers(),
+    DoctorModel.getAllSpecialties(),
+    DoctorModel.getAllAreas()
+  ]);
 
   res.json({
     success: true,
@@ -82,6 +110,10 @@ router.get('/api/health/seed-status', async (req, res) => {
       deploymentHub: config.deploymentHub,
       totalHospitals,
       totalDoctors,
+      totalAmbulances,
+      totalMedicines,
+      totalInteractions,
+      totalUsers,
       specialtiesCount: specialties.length,
       specialties,
       areasCovered: areas

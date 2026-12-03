@@ -6,8 +6,16 @@ const morgan = require('morgan');
 const config = require('./config/env');
 const safetyHeaders = require('./middlewares/safetyHeaders');
 const { notFoundHandler, globalErrorHandler } = require('./middlewares/errorHandler');
+
 const healthRoutes = require('./routes/healthRoutes');
 const authRoutes = require('./routes/authRoutes');
+const userRoutes = require('./routes/userRoutes');
+const doctorRoutes = require('./routes/doctorRoutes');
+const hospitalRoutes = require('./routes/hospitalRoutes');
+const ambulanceRoutes = require('./routes/ambulanceRoutes');
+const appointmentRoutes = require('./routes/appointmentRoutes');
+const medicineRoutes = require('./routes/medicineRoutes');
+const fitnessRoutes = require('./routes/fitnessRoutes');
 
 const app = express();
 
@@ -36,9 +44,16 @@ if (config.nodeEnv !== 'test') {
 // 5. Persistent Healthcare Safety Headers
 app.use(safetyHeaders);
 
-// 6. Mount Core Routes
+// 6. Mount Core Application APIs
 app.use(healthRoutes);
 app.use('/api/auth', authRoutes);
+app.use('/api/users', userRoutes);
+app.use('/api/doctors', doctorRoutes);
+app.use('/api/hospitals', hospitalRoutes);
+app.use('/api/ambulances', ambulanceRoutes);
+app.use('/api/appointments', appointmentRoutes);
+app.use('/api/medicines', medicineRoutes);
+app.use('/api/fitness', fitnessRoutes);
 
 // 7. Error Handling Middleware
 app.use(notFoundHandler);

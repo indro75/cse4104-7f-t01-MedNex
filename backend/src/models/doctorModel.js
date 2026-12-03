@@ -1,5 +1,5 @@
 const crypto = require('crypto');
-const { pool, query } = require('../config/db');
+const { pool, query, warnDbFallback } = require('../config/db');
 
 // In-memory doctor store fallback for offline/testing development
 const memoryDoctors = new Map();
@@ -98,7 +98,7 @@ class DoctorModel {
           duplicateError.statusCode = 409;
           throw duplicateError;
         }
-        console.warn(`[DoctorModel] DB write failed (${err.message}). Using memory store fallback.`);
+        warnDbFallback('DoctorModel', `DB write failed (${err.message})`);
       }
     }
 
@@ -122,9 +122,9 @@ class DoctorModel {
       try {
         const sql = `SELECT * FROM doctors WHERE id = $1 LIMIT 1;`;
         const res = await query(sql, [id]);
-        if (res.rows.length > 0) return res.rows[0];
+        return res.rows[0] || null;
       } catch (err) {
-        console.warn(`[DoctorModel] DB query failed (${err.message}). Searching memory fallback.`);
+        warnDbFallback('DoctorModel', `DB query failed (${err.message})`);
       }
     }
 
@@ -145,13 +145,39 @@ class DoctorModel {
       try {
         const sql = `SELECT * FROM doctors WHERE UPPER(bmdc_reg_no) = $1 LIMIT 1;`;
         const res = await query(sql, [normalizedBmdc]);
-        if (res.rows.length > 0) return res.rows[0];
+        return res.rows[0] || null;
       } catch (err) {
-        console.warn(`[DoctorModel] DB query failed (${err.message}). Searching memory fallback.`);
+        warnDbFallback('DoctorModel', `DB query failed (${err.message})`);
       }
     }
 
     return memoryDoctors.get(normalizedBmdc) || null;
+  }
+
+  /**
+   * Update doctor BMDC verification status (Admin only - UC-14)
+   */
+  static async updateVerificationStatus(id, verified) {
+    if (pool) {
+      try {
+        const res = await query(
+          `UPDATE doctors SET verified = $1 WHERE id = $2 RETURNING *;`,
+          [Boolean(verified), id]
+        );
+        return res.rows[0] || null;
+      } catch (err) {
+        warnDbFallback('DoctorModel', `DB update failed (${err.message})`);
+      }
+    }
+
+    for (const [bmdc, doc] of memoryDoctors.entries()) {
+      if (doc.id === id) {
+        const updated = { ...doc, verified: Boolean(verified) };
+        memoryDoctors.set(bmdc, updated);
+        return updated;
+      }
+    }
+    return null;
   }
 
   /**
@@ -203,7 +229,7 @@ class DoctorModel {
         const res = await query(sql, values);
         return res.rows;
       } catch (err) {
-        console.warn(`[DoctorModel] DB search failed (${err.message}). Querying memory fallback.`);
+        warnDbFallback('DoctorModel', `DB search failed (${err.message})`);
       }
     }
 
@@ -253,7 +279,7 @@ class DoctorModel {
         const res = await query(sql);
         return res.rows.map((r) => r.specialty);
       } catch (err) {
-        console.warn(`[DoctorModel] DB specialties failed (${err.message}). Using memory fallback.`);
+        warnDbFallback('DoctorModel', `DB specialties failed (${err.message})`);
       }
     }
 
@@ -274,7 +300,7 @@ class DoctorModel {
         const res = await query(sql);
         return res.rows.map((r) => r.area);
       } catch (err) {
-        console.warn(`[DoctorModel] DB areas failed (${err.message}). Using memory fallback.`);
+        warnDbFallback('DoctorModel', `DB areas failed (${err.message})`);
       }
     }
 
@@ -295,7 +321,7 @@ class DoctorModel {
         const res = await query(sql);
         return res.rows[0].total;
       } catch (err) {
-        console.warn(`[DoctorModel] DB count failed (${err.message}). Counting memory fallback.`);
+        warnDbFallback('DoctorModel', `DB count failed (${err.message})`);
       }
     }
     return memoryDoctors.size;

@@ -411,7 +411,89 @@ const VERIFIED_DOCTORS = [
   }
 ];
 
+const VERIFIED_AMBULANCES = [
+  {
+    id: 'amb-kmch-01',
+    name: 'KMCH Central Emergency Ambulance Fleet',
+    type: 'ICU Ambulance',
+    base_location: 'Boyra Main Road, Boyra, Khulna',
+    coverage_area: 'Khulna Metropolitan & Division-wide',
+    phone: '041-761535',
+    alternate_phone: '999',
+    available_24_7: true,
+    has_oxygen: true,
+    has_ventilator: true,
+    estimated_response_time: '10-15 mins'
+  },
+  {
+    id: 'amb-gazi-02',
+    name: 'Gazi Medical 24/7 Cardiac & ICU Ambulance',
+    type: 'ICU Ambulance',
+    base_location: 'Majid Sarani, Sonadanga, Khulna',
+    coverage_area: 'Sonadanga, Sadar, Boyra, Gollamari',
+    phone: '041-731210',
+    alternate_phone: '+8801711002211',
+    available_24_7: true,
+    has_oxygen: true,
+    has_ventilator: true,
+    estimated_response_time: '12-20 mins'
+  },
+  {
+    id: 'amb-city-03',
+    name: 'Khulna City Medical Neonatal & Life Support Unit',
+    type: 'Neonatal ICU',
+    base_location: 'KDA Avenue, Sonadanga, Khulna',
+    coverage_area: 'Khulna Metro, Rupsha, Daulatpur',
+    phone: '041-2830101',
+    alternate_phone: '+8801711003322',
+    available_24_7: true,
+    has_oxygen: true,
+    has_ventilator: true,
+    estimated_response_time: '15-20 mins'
+  },
+  {
+    id: 'amb-red-crescent-04',
+    name: 'Bangladesh Red Crescent Khulna Ambulance Unit',
+    type: 'Standard BLS',
+    base_location: 'Upper Jessore Road, Sadar, Khulna',
+    coverage_area: 'Sadar, Khalishpur, Rupsha, Boyra',
+    phone: '041-720111',
+    alternate_phone: '041-720112',
+    available_24_7: true,
+    has_oxygen: true,
+    has_ventilator: false,
+    estimated_response_time: '15-25 mins'
+  },
+  {
+    id: 'amb-abu-naser-05',
+    name: 'Sheikh Abu Naser Specialized Emergency Transport',
+    type: 'ICU Ambulance',
+    base_location: 'Mujgunni, Boyra, Khulna',
+    coverage_area: 'Boyra, Khalishpur, Daulatpur, Sonadanga',
+    phone: '041-769555',
+    alternate_phone: '999',
+    available_24_7: true,
+    has_oxygen: true,
+    has_ventilator: true,
+    estimated_response_time: '15-20 mins'
+  },
+  {
+    id: 'amb-sandhani-06',
+    name: 'Sandhani & Al-Amin 24/7 Oxygen Ambulance Service',
+    type: 'Standard BLS',
+    base_location: 'KDA Outer Bypass, Sonadanga, Khulna',
+    coverage_area: 'Sonadanga, Gollamari, Batiaghata, Daulatpur',
+    phone: '041-732440',
+    alternate_phone: '+8801911445566',
+    available_24_7: true,
+    has_oxygen: true,
+    has_ventilator: false,
+    estimated_response_time: '20-30 mins'
+  }
+];
+
 module.exports = {
   VERIFIED_HOSPITALS,
-  VERIFIED_DOCTORS
+  VERIFIED_DOCTORS,
+  VERIFIED_AMBULANCES
 };
