@@ -7,6 +7,11 @@ const config = require('./env');
  * Supports direct PostgreSQL connections, Supabase Transaction / Session poolers.
  */
 let pool = null;
+let testFallbackActive = false;
+const isTestRunner =
+  process.env.NODE_ENV === 'test' ||
+  process.execArgv.includes('--test') ||
+  process.argv.some((arg) => arg.endsWith('.test.js'));
 
 if (config.databaseUrl) {
   try {
@@ -91,23 +96,49 @@ async function query(text, params) {
     throw new Error('Database pool is not initialized. Please configure DATABASE_URL in .env');
   }
 
+  if (isTestRunner && testFallbackActive && process.env.TEST_WITH_DB !== 'true') {
+    throw new Error('Test runner fallback active (DB unreachable or unauthenticated)');
+  }
+
   const start = Date.now();
   try {
     const res = await pool.query(text, params);
     const duration = Date.now() - start;
-    if (config.nodeEnv === 'development') {
+    if (config.nodeEnv === 'development' && !isTestRunner) {
       console.log(`[SQL Query] Executed in ${duration}ms | rows: ${res.rowCount}`);
     }
     return res;
   } catch (err) {
-    console.error(`[SQL Error] ${err.message} | Query: ${text}`);
+    if (isTestRunner && (err.code === '28P01' || err.code === 'ECONNREFUSED' || err.code === '3D000')) {
+      testFallbackActive = true;
+    }
+    if (!isTestRunner) {
+      console.error(`[SQL Error] ${err.message} | Query: ${text}`);
+    }
     throw err;
   }
+}
+
+const loggedTestWarnings = new Set();
+
+/**
+ * Log database fallback notices cleanly without flooding test runner output
+ */
+function warnDbFallback(context, message) {
+  if (isTestRunner && process.env.TEST_WITH_DB !== 'true') {
+    if (loggedTestWarnings.has(context)) return;
+    loggedTestWarnings.add(context);
+    console.warn(`[${context}] Running in offline test memory-fallback mode.`);
+    return;
+  }
+  console.warn(`[${context}] ${message}. Using memory store fallback.`);
 }
 
 module.exports = {
   pool,
   supabase,
   query,
-  checkDbConnection
+  checkDbConnection,
+  warnDbFallback,
+  isTestFallbackActive: () => isTestRunner && testFallbackActive && process.env.TEST_WITH_DB !== 'true'
 };

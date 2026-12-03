@@ -15,7 +15,8 @@ MedNex utilizes an enterprise-grade **PostgreSQL / Supabase** relational databas
 ### Core Schema Highlights:
 - **Zero-Hallucination Medical Registry:** Verified doctor credentials, BMDC registration numbers, regional hospitals, and emergency ambulance services in Khulna Division.
 - **Relational Integrity:** Strict Foreign Key constraints (`ON DELETE CASCADE`) enforcing parent-child relationships between users, appointments, vitals logs, and clinical activity history.
-- **Performance Optimization:** B-Tree indexes created on high-frequency search fields (`specialty`, `area`, `brand_name`, `generic_name`, `appointment_date`, `user_id`).
+- **Database-Level Validations:** SQL `CHECK` constraints enforcing valid user roles (`patient`, `doctor`, `admin`), ABO/Rh blood groups, age bounds (`0–125`), non-negative consultation fees & drug prices, rating bounds (`0–5`), GPS bounds, positive serial numbers, appointment statuses (`Confirmed`, `Cancelled`, `Completed`), and anthropometric BMI thresholds.
+- **Performance Optimization:** B-Tree indexes created on high-frequency search fields (`specialty`, `area`, `type`, `brand_name`, `generic_name`, `appointment_date`, `user_id`).
 - **Flexible Clinical Fields:** Semi-structured `JSONB` data types utilized for allergies, chronic conditions, and pharmaceutical side-effect profiles to allow seamless domain extension without schema migrations.
 
 ---

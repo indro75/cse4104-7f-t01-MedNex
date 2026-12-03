@@ -14,7 +14,7 @@ async function initializeDatabase() {
     console.log('\n💡 Setup Instructions:');
     console.log('   1. Create a Supabase project at https://supabase.com or run local PostgreSQL.');
     console.log('   2. Add your connection string in backend/.env:');
-    console.log('      DATABASE_URL=postgresql://postgres:[PASSWORD]@[HOST]:[PORT]/postgres');
+    console.log('      DATABASE_URL=postgresql://postgres:[PASSWORD]@[HOST]:[PORT]/mednex');
     console.log('   3. Run this command again: npm run db:init\n');
     process.exit(1);
   }
@@ -25,8 +25,18 @@ async function initializeDatabase() {
   const sql = fs.readFileSync(schemaPath, 'utf8');
 
   try {
-    console.log('⏳ Executing schema.sql to create 9 relational tables & indexes...');
+    console.log('⏳ Executing schema.sql to create 9 relational tables, constraints & indexes...');
     await pool.query(sql);
+
+    // Safe forward-compatible migrations for pre-existing tables
+    await pool.query(`
+      ALTER TABLE users
+      ADD COLUMN IF NOT EXISTS role VARCHAR(30) NOT NULL DEFAULT 'patient';
+    `);
+    await pool.query(`
+      ALTER TABLE drug_interactions
+      ALTER COLUMN severity TYPE VARCHAR(40);
+    `);
 
     // Verify created tables
     const checkTablesQuery = `
