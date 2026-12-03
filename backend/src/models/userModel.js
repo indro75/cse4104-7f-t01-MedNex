@@ -1,5 +1,5 @@
 const crypto = require('crypto');
-const { pool, query } = require('../config/db');
+const { pool, query, warnDbFallback } = require('../config/db');
 
 // In-memory user store fallback for offline/testing development
 const memoryUsers = new Map();
@@ -17,6 +17,7 @@ class UserModel {
     name,
     email,
     password_hash,
+    role = 'patient',
     phone = null,
     age = null,
     gender = null,
@@ -27,6 +28,9 @@ class UserModel {
     chronic_conditions = []
   }) {
     const normalizedEmail = email.toLowerCase().trim();
+    const normalizedRole = ['patient', 'doctor', 'admin'].includes(String(role).toLowerCase())
+      ? String(role).toLowerCase()
+      : 'patient';
     const now = new Date();
 
     const userRecord = {
@@ -34,6 +38,7 @@ class UserModel {
       name: name.trim(),
       email: normalizedEmail,
       password_hash,
+      role: normalizedRole,
       phone,
       age: age !== null ? Number(age) : null,
       gender,
@@ -49,9 +54,9 @@ class UserModel {
       try {
         const sql = `
           INSERT INTO users (
-            id, name, email, password_hash, phone, age, gender, 
+            id, name, email, password_hash, role, phone, age, gender, 
             blood_group, city, emergency_contact, allergies, chronic_conditions, created_at
-          ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)
+          ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14)
           RETURNING *;
         `;
         const values = [
@@ -59,6 +64,7 @@ class UserModel {
           userRecord.name,
           userRecord.email,
           userRecord.password_hash,
+          userRecord.role,
           userRecord.phone,
           userRecord.age,
           userRecord.gender,
@@ -73,13 +79,17 @@ class UserModel {
         const res = await query(sql, values);
         return res.rows[0];
       } catch (err) {
-        // If unique constraint violation or error, rethrow or fall through if offline
         if (err.code === '23505') {
           const duplicateError = new Error('An account with this email address already exists.');
           duplicateError.statusCode = 409;
           throw duplicateError;
         }
-        console.warn(`[UserModel] DB write failed (${err.message}). Using memory store fallback.`);
+        if (err.code === '23514' || err.code === '23502') {
+          const validationError = new Error(`Database validation failed: ${err.message}`);
+          validationError.statusCode = 400;
+          throw validationError;
+        }
+        warnDbFallback('UserModel', `DB write failed (${err.message})`);
       }
     }
 
@@ -104,11 +114,9 @@ class UserModel {
       try {
         const sql = `SELECT * FROM users WHERE LOWER(email) = $1 LIMIT 1;`;
         const res = await query(sql, [normalizedEmail]);
-        if (res.rows.length > 0) {
-          return res.rows[0];
-        }
+        return res.rows[0] || null;
       } catch (err) {
-        console.warn(`[UserModel] DB query failed (${err.message}). Searching memory fallback.`);
+        warnDbFallback('UserModel', `DB query failed (${err.message})`);
       }
     }
 
@@ -125,11 +133,9 @@ class UserModel {
       try {
         const sql = `SELECT * FROM users WHERE id = $1 LIMIT 1;`;
         const res = await query(sql, [id]);
-        if (res.rows.length > 0) {
-          return res.rows[0];
-        }
+        return res.rows[0] || null;
       } catch (err) {
-        console.warn(`[UserModel] DB query failed (${err.message}). Searching memory fallback.`);
+        warnDbFallback('UserModel', `DB query failed (${err.message})`);
       }
     }
 
@@ -137,6 +143,21 @@ class UserModel {
       if (user.id === id) return user;
     }
     return null;
+  }
+
+  /**
+   * Count total registered users
+   */
+  static async countUsers() {
+    if (pool) {
+      try {
+        const res = await query(`SELECT COUNT(*)::int as total FROM users;`);
+        return res.rows[0].total;
+      } catch (err) {
+        warnDbFallback('UserModel', `DB count failed (${err.message})`);
+      }
+    }
+    return memoryUsers.size;
   }
 
   /**
@@ -196,7 +217,7 @@ class UserModel {
           return res.rows[0];
         }
       } catch (err) {
-        console.warn(`[UserModel] DB update failed (${err.message}). Updating memory store fallback.`);
+        warnDbFallback('UserModel', `DB update failed (${err.message})`);
       }
     }
 

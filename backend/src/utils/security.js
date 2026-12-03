@@ -4,6 +4,9 @@ const config = require('../config/env');
 
 const SALT_ROUNDS = 10;
 
+// Active token revocation store (tracks logged-out JWTs until expiry)
+const revokedTokens = new Set();
+
 /**
  * Hash a plain-text password using bcrypt
  * @param {string} password - Plain text password
@@ -31,7 +34,7 @@ async function comparePassword(plainPassword, hashedPassword) {
 
 /**
  * Generate a signed JWT token
- * @param {Object} payload - Data to embed in the token (e.g. { id, email, name })
+ * @param {Object} payload - Data to embed in the token (e.g. { id, email, name, role })
  * @param {string} [expiresIn] - Token expiration duration (default from config)
  * @returns {string} Signed JWT token
  */
@@ -46,6 +49,32 @@ function generateToken(payload, expiresIn = config.jwtExpiresIn) {
  */
 function verifyToken(token) {
   return jwt.verify(token, config.jwtSecret);
+}
+
+/**
+ * Revoke an active JWT token on logout
+ * @param {string} token - Raw JWT token
+ */
+function revokeToken(token) {
+  if (token && typeof token === 'string') {
+    revokedTokens.add(token);
+  }
+}
+
+/**
+ * Check whether a JWT token has been invalidated via logout
+ * @param {string} token - Raw JWT token
+ * @returns {boolean}
+ */
+function isTokenRevoked(token) {
+  return revokedTokens.has(token);
+}
+
+/**
+ * Clear revoked token cache (used for isolated test runs)
+ */
+function clearRevokedTokens() {
+  revokedTokens.clear();
 }
 
 /**
@@ -64,5 +93,8 @@ module.exports = {
   comparePassword,
   generateToken,
   verifyToken,
+  revokeToken,
+  isTokenRevoked,
+  clearRevokedTokens,
   sanitizeUser
 };
