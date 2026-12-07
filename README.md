@@ -142,13 +142,17 @@ The MedNex system architecture follows a decoupled 4-tier topology:
 ---
 
 ## 🤖 AI Integration & Safety Architecture
+- **Why AI Is Needed:** Addresses critical health literacy gaps by helping patients understand their symptoms and medical records before stepping into a clinic. It reduces the high rate of mismatched specialist appointments, translates dense clinical and laboratory reports into clear, everyday language, and equips patients with structured, actionable checklists to maximize their doctor consultations.
 
-- **Why AI is Needed:** Bridges health literacy gaps, prevents incorrect specialist appointments, translates dense laboratory reports, and prepares actionable doctor consultation checklists.
-- **Model Choice:** Google Gemini 1.5/2.0 Flash (`@google/genai`) for structured JSON classification and multimodal parsing.
-- **Dual-Phase Safety Architecture:**
-  - **Phase 1 (< 50ms):** Local deterministic regex filter checks for cardiac arrest, stroke, severe respiratory failure, or massive bleeding. If detected, LLM calls are suppressed and users are routed to 999.
-  - **Phase 2 (1.0s):** Sanitized patient input is processed by Gemini Flash to determine urgency level, recommend a medical discipline, explain reasoning in plain language, and synthesize 3 targeted questions for the doctor visit.
-  - **Zero-Hallucination Verification:** The predicted specialty is matched strictly against real BMDC doctors stored in the PostgreSQL database.
+- **Model Selection:** Powered by Google Gemini 1.5/2.0 Flash via the official @google/genai SDK. This model was selected specifically for its ultra-low latency, reliable native structured JSON schema enforcement for deterministic routing, and native multimodal capabilities required to parse uploaded lab reports, prescriptions, and diagnostic images.
+
+- **Two-Stage Safety & Triage Architecture:**
+
+  - **Stage 1 — Deterministic Red-Flag Interception (Under 50 ms):** Before any data leaves the application layer, a local, deterministic regular-expression and keyword filter scans the input for immediate life-threatening emergencies, including cardiac arrest, acute stroke symptoms, severe respiratory distress, and uncontrolled hemorrhage. If a red flag is detected, all generative AI calls are immediately suppressed and the user is routed directly to emergency services (999) with urgent care instructions.
+
+  - **Stage 2 — Contextual Clinical Triage & Synthesis (~1.0 s):** For non-critical inputs, scrubbed and sanitized patient descriptions and attachments are processed by Gemini Flash. The model evaluates clinical urgency levels, maps symptoms to the most appropriate medical discipline, explains the underlying reasoning in accessible plain language, and generates three targeted, high-value questions for the patient to ask during their appointment.
+
+  - **Zero-Hallucination Database Grounding:** To eliminate the risk of fabricated credentials or nonexistent specialists, the AI never generates doctor names directly. Instead, its predicted medical specialty is strictly cross-referenced and validated against verified BMDC-registered (Bangladesh Medical & Dental Council) practitioners stored within the relational PostgreSQL database, ensuring users are only matched with real, licensed physicians.
 
 ---
 
