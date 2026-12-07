@@ -7,11 +7,11 @@ const config = require('./env');
  * Supports direct PostgreSQL connections, Supabase Transaction / Session poolers.
  */
 let pool = null;
-let testFallbackActive = false;
 const isTestRunner =
   process.env.NODE_ENV === 'test' ||
   process.execArgv.includes('--test') ||
   process.argv.some((arg) => arg.endsWith('.test.js'));
+let testFallbackActive = isTestRunner && process.env.TEST_WITH_DB !== 'true';
 
 if (config.databaseUrl) {
   try {
@@ -97,7 +97,7 @@ async function query(text, params) {
   }
 
   if (isTestRunner && testFallbackActive && process.env.TEST_WITH_DB !== 'true') {
-    throw new Error('Test runner fallback active (DB unreachable or unauthenticated)');
+    throw new Error('Test runner isolated memory mode active');
   }
 
   const start = Date.now();

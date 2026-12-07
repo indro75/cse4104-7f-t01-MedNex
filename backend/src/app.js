@@ -32,17 +32,17 @@ app.use(
   })
 );
 
-// 3. Request Body Parsers
+// 3. Persistent Healthcare Safety Headers (runs before body parsing so error responses also carry safety headers)
+app.use(safetyHeaders);
+
+// 4. Request Body Parsers
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 
-// 4. HTTP Request Logger
+// 5. HTTP Request Logger
 if (config.nodeEnv !== 'test') {
   app.use(morgan('dev'));
 }
-
-// 5. Persistent Healthcare Safety Headers
-app.use(safetyHeaders);
 
 // 6. Mount Core Application APIs
 app.use(healthRoutes);
