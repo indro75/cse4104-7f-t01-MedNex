@@ -81,6 +81,10 @@ All deliverables follow the official course naming convention (`CSE4104-7F-T01_*
 
 | Deliverable | File Path | Format | Description |
 | :--- | :--- | :---: | :--- |
+| **Backend Progress Report** | [`documentation/CSE4104-7F-T01_BackendProgress.pdf`](./documentation/CSE4104-7F-T01_BackendProgress.pdf) | PDF (A4) | **Phase 4 / Week 06 Report** covering Tech Stack, Database Summary, Implemented APIs, JWT/RBAC Auth Workflow, Progress Metrics, API Test Screenshots & GitHub Link. |
+| **Database Design Specification** | [`documentation/CSE4104-7F-T01_DatabaseDesign.pdf`](./documentation/CSE4104-7F-T01_DatabaseDesign.pdf) | PDF (A4) | Complete PostgreSQL relational schema documentation covering all 9 tables, PKs, FKs, CHECK constraints, indexes, and ER cardinality summary. |
+| **Postman API Collection** | [`postman/CSE4104-7F-T01_APICollection.json`](./postman/CSE4104-7F-T01_APICollection.json) | JSON | Postman v2.1 collection with 9 resource folders, bearer auth automation, and response verification scripts. |
+| **Verification Screenshots** | [`documentation/screenshots/`](./documentation/screenshots/) | PNG | Visual evidence of live Supabase tables, API test results, JWT/RBAC auth flow, backend structure, and GitHub repository activity. |
 | **UI/UX Design & Development Plan** | [`documentation/CSE4104-7F-T01_UIDesign.pdf`](./documentation/CSE4104-7F-T01_UIDesign.pdf) | PDF (A4) | **Phase 3 Master PDF** combining Cover Page, Team Matrix, Design Tokens, Figma Overview, 13 Desktop + 4 Mobile Wireframes, User Flow Diagram, Weeks 06–11 Roadmap, and Final Tech Stack. |
 | **UI Wireframes Showcase** | [`design/CSE4104-7F-T01_Wireframes.pdf`](./design/CSE4104-7F-T01_Wireframes.pdf) | PDF | Standalone Figma overview (`CSE4104-7F-T01_MedNex_UI`) + enlarged Desktop & 390px Mobile screen blueprints. |
 | **End-to-End User Flow Diagram** | [`design/CSE4104-7F-T01_UserFlow.pdf`](./design/CSE4104-7F-T01_UserFlow.pdf) | PDF | Complete navigation map covering Onboarding, JWT Auth, Gemini AI Triage, `<50ms` 999 Override, Doctor Serials & Admin Audit. |
