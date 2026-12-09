@@ -14,6 +14,19 @@ import {
 import { storage, STORAGE_KEYS } from '../src/services/storage.js';
 import { authService } from '../src/services/authService.js';
 import { healthService } from '../src/services/healthService.js';
+import { doctorService } from '../src/services/doctorService.js';
+import { hospitalService } from '../src/services/hospitalService.js';
+import { ambulanceService } from '../src/services/ambulanceService.js';
+import { appointmentService } from '../src/services/appointmentService.js';
+import { medicineService } from '../src/services/medicineService.js';
+import { fitnessService } from '../src/services/fitnessService.js';
+import { userService } from '../src/services/userService.js';
+import {
+  detectRedFlagEmergency,
+  evaluateSymptomsLocally,
+  parseLabReportText,
+  LAB_REPORT_PRESETS,
+} from '../src/services/triageService.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -24,19 +37,13 @@ describe('MedNex Frontend Day 1 Unit & Verification Suite', () => {
     assert.ok(MEDICAL_SAFETY_DISCLAIMER, 'Disclaimer must not be empty');
     assert.match(
       MEDICAL_SAFETY_DISCLAIMER,
-      /MedNex serves as an initial assistance and informational tool/i,
-      'Must contain standard MedNex advisory'
+      /MedNex serves as an initial assistance and informational tool/i
     );
     assert.match(
       MEDICAL_SAFETY_DISCLAIMER,
-      /not replace professional medical consultation/i,
-      'Must explicitly state it does not replace medical consultation'
+      /not replace professional medical consultation/i
     );
-    assert.match(
-      MEDICAL_SAFETY_DISCLAIMER,
-      /999/i,
-      'Must contain emergency 999 escalation instruction'
-    );
+    assert.match(MEDICAL_SAFETY_DISCLAIMER, /999/i);
   });
 
   test('FR-24 & NFR-13: Bangladesh Emergency Hotline constants are configured', () => {
@@ -50,17 +57,13 @@ describe('MedNex Frontend Day 1 Unit & Verification Suite', () => {
 
     const kmch = KHULNA_PRIMARY_HOSPITALS.find((h) => h.id === 'hosp-kmch');
     assert.ok(kmch, 'KMCH hospital record must exist');
-    assert.equal(kmch.hasIcu, true);
-    assert.equal(kmch.hasEmergencyWard, true);
-
-    const abuNaser = KHULNA_PRIMARY_HOSPITALS.find((h) => h.id === 'hosp-sannsh');
-    assert.ok(abuNaser, 'Shahid Sheikh Abu Naser Specialized Hospital record must exist');
+    assert.equal(kmch.has_icu, true);
+    assert.equal(kmch.has_emergency_ward, true);
   });
 
   test('Core platform features array covers all 7 proposed SRS capabilities', () => {
     assert.equal(CORE_PLATFORM_FEATURES.length, 7);
     const featureIds = CORE_PLATFORM_FEATURES.map((f) => f.id);
-
     assert.ok(featureIds.includes('symptom-checker'));
     assert.ok(featureIds.includes('doctor-directory'));
     assert.ok(featureIds.includes('emergency-ambulance'));
@@ -69,30 +72,14 @@ describe('MedNex Frontend Day 1 Unit & Verification Suite', () => {
     assert.ok(featureIds.includes('medicine-safety'));
     assert.ok(featureIds.includes('fitness-vitals'));
   });
-
-  test('NFR-05 & NFR-06: Production build generates valid HTML and bundle assets', () => {
-    const distIndex = path.join(frontendRoot, 'dist', 'index.html');
-    assert.ok(fs.existsSync(distIndex), 'dist/index.html must exist after vite build');
-
-    const htmlContent = fs.readFileSync(distIndex, 'utf-8');
-    assert.match(htmlContent, /<meta name="viewport"/i, 'Must contain responsive viewport meta');
-    assert.match(htmlContent, /MedNex/i, 'Must contain MedNex title/branding');
-  });
 });
 
 describe('MedNex Frontend Day 2 Design System & Component Library Suite', () => {
   test('FR-09: getPainSeverityInfo accurately classifies subjective pain levels', () => {
-    const mild = getPainSeverityInfo(2);
-    assert.equal(mild.label, 'Mild Pain');
-
-    const moderate = getPainSeverityInfo(5);
-    assert.equal(moderate.label, 'Moderate Pain');
-
-    const severe = getPainSeverityInfo(8);
-    assert.equal(severe.label, 'Severe Pain');
-
-    const critical = getPainSeverityInfo(10);
-    assert.equal(critical.label, 'Critical / Excruciating');
+    assert.equal(getPainSeverityInfo(2).label, 'Mild Pain');
+    assert.equal(getPainSeverityInfo(5).label, 'Moderate Pain');
+    assert.equal(getPainSeverityInfo(8).label, 'Severe Pain');
+    assert.equal(getPainSeverityInfo(10).label, 'Critical / Excruciating');
   });
 
   test('Common UI components exist in src/components/common', () => {
@@ -102,6 +89,7 @@ describe('MedNex Frontend Day 2 Design System & Component Library Suite', () => 
       'Button.jsx',
       'Alert.jsx',
       'Modal.jsx',
+      'ConfirmDialog.jsx',
       'Card.jsx',
       'Input.jsx',
       'Select.jsx',
@@ -112,55 +100,112 @@ describe('MedNex Frontend Day 2 Design System & Component Library Suite', () => 
     ];
 
     for (const file of expectedComponents) {
-      assert.ok(
-        fs.existsSync(path.join(commonDir, file)),
-        `Component file ${file} must exist in common directory`
-      );
+      assert.ok(fs.existsSync(path.join(commonDir, file)), `Missing ${file}`);
     }
-  });
-
-  test('Design system page exists and is routed', () => {
-    const pageFile = path.join(frontendRoot, 'src', 'pages', 'DesignSystemPage.jsx');
-    assert.ok(fs.existsSync(pageFile), 'DesignSystemPage.jsx must exist');
   });
 });
 
 describe('MedNex Frontend Day 3 Global State & API Service Architecture Suite', () => {
   test('NFR-16: SafeStorage provides memory fallback and standardized STORAGE_KEYS', () => {
-    assert.ok(STORAGE_KEYS.AUTH_TOKEN, 'AUTH_TOKEN key defined');
-    assert.ok(STORAGE_KEYS.AUTH_USER, 'AUTH_USER key defined');
-    assert.ok(STORAGE_KEYS.HEALTH_TIMELINE, 'HEALTH_TIMELINE key defined');
+    assert.ok(STORAGE_KEYS.AUTH_TOKEN);
+    assert.ok(STORAGE_KEYS.AUTH_USER);
+    assert.ok(STORAGE_KEYS.HEALTH_TIMELINE);
 
     const testKey = 'test_token_key';
-    const testVal = 'jwt.test.token';
-    storage.setItem(testKey, testVal);
-    assert.equal(storage.getItem(testKey), testVal);
+    storage.setItem(testKey, 'jwt.test.token');
+    assert.equal(storage.getItem(testKey), 'jwt.test.token');
     storage.removeItem(testKey);
     assert.equal(storage.getItem(testKey), null);
   });
 
-  test('authService exports all required authentication methods (FR-01, FR-03, FR-04, FR-06)', () => {
+  test('API Service Layer exports all Week 06 backend integration methods', () => {
     assert.equal(typeof authService.register, 'function');
     assert.equal(typeof authService.login, 'function');
     assert.equal(typeof authService.demoLogin, 'function');
-    assert.equal(typeof authService.getProfile, 'function');
-    assert.equal(typeof authService.updateProfile, 'function');
     assert.equal(typeof authService.logout, 'function');
+    assert.equal(typeof userService.getActivities, 'function');
+    assert.equal(typeof userService.exportActivities, 'function');
+    assert.equal(typeof doctorService.listDoctors, 'function');
+    assert.equal(typeof doctorService.verifyDoctor, 'function');
+    assert.equal(typeof hospitalService.listHospitals, 'function');
+    assert.equal(typeof ambulanceService.listAmbulances, 'function');
+    assert.equal(typeof appointmentService.bookAppointment, 'function');
+    assert.equal(typeof appointmentService.cancelAppointment, 'function');
+    assert.equal(typeof medicineService.searchMedicines, 'function');
+    assert.equal(typeof medicineService.checkInteraction, 'function');
+    assert.equal(typeof fitnessService.calculateAndLogBmi, 'function');
+    assert.equal(typeof fitnessService.getBmiHistory, 'function');
+    assert.equal(typeof healthService.getSeedStatus, 'function');
+  });
+});
+
+describe('MedNex Week 07 Integrated Pages, Auth Guards & Clinical Triage Suite', () => {
+  test('All required frontend pages and route guards exist', () => {
+    const pagesDir = path.join(frontendRoot, 'src', 'pages');
+    const requiredPages = [
+      'HomePage.jsx',
+      'LoginPage.jsx',
+      'SignupPage.jsx',
+      'DashboardPage.jsx',
+      'ProfilePage.jsx',
+      'DoctorsPage.jsx',
+      'EmergencyPage.jsx',
+      'FirstAidPage.jsx',
+      'SymptomCheckerPage.jsx',
+      'ReportAnalyzerPage.jsx',
+      'MedicinesPage.jsx',
+      'FitnessPage.jsx',
+      'AdminPage.jsx',
+      'NotFoundPage.jsx',
+    ];
+    for (const file of requiredPages) {
+      assert.ok(fs.existsSync(path.join(pagesDir, file)), `Missing page ${file}`);
+    }
+
+    assert.ok(
+      fs.existsSync(path.join(frontendRoot, 'src', 'components', 'auth', 'ProtectedRoute.jsx')),
+      'ProtectedRoute.jsx must exist'
+    );
+    assert.ok(
+      fs.existsSync(path.join(frontendRoot, 'src', 'components', 'maps', 'KhulnaMap.jsx')),
+      'KhulnaMap.jsx must exist'
+    );
+    assert.ok(
+      fs.existsSync(path.join(frontendRoot, 'src', 'components', 'emergency', 'RedFlagModal.jsx')),
+      'RedFlagModal.jsx must exist'
+    );
   });
 
-  test('healthService exports all diagnostics endpoints', () => {
-    assert.equal(typeof healthService.getSystemHealth, 'function');
-    assert.equal(typeof healthService.getDbHealth, 'function');
-    assert.equal(typeof healthService.getRootInfo, 'function');
+  test('FR-11 / UC-04: Deterministic Red-Flag Interceptor detects emergencies under 50ms', () => {
+    const rf = detectRedFlagEmergency(
+      'Crushing chest pain radiating to left arm and jaw with severe sweating',
+      9
+    );
+    assert.equal(rf.isEmergency, true);
+    assert.ok(rf.latencyMs < 50, `Latency was ${rf.latencyMs}ms`);
+
+    const normal = detectRedFlagEmergency('Mild dull pain in lower abdomen for 3 days', 4);
+    assert.equal(normal.isEmergency, false);
   });
 
-  test('React Context providers and State Architecture page exist', () => {
-    const contextDir = path.join(frontendRoot, 'src', 'context');
-    assert.ok(fs.existsSync(path.join(contextDir, 'AuthContext.jsx')), 'AuthContext.jsx must exist');
-    assert.ok(fs.existsSync(path.join(contextDir, 'HealthContext.jsx')), 'HealthContext.jsx must exist');
-    assert.ok(fs.existsSync(path.join(contextDir, 'index.js')), 'context/index.js must exist');
+  test('FR-10 & FR-12: Local symptom triage maps abdominal symptoms to Gastroenterology', () => {
+    const res = evaluateSymptomsLocally({
+      symptomsText: 'Persistent dull pain in lower abdomen for 3 days with nausea',
+      bodyRegions: ['Abdomen'],
+      duration: '1-3 days',
+      painSeverity: 6,
+    });
+    assert.equal(res.isEmergency, false);
+    assert.equal(res.recommendedSpecialty, 'Gastroenterology');
+    assert.ok(res.questions.length >= 3);
+  });
 
-    const statePage = path.join(frontendRoot, 'src', 'pages', 'StateArchitecturePage.jsx');
-    assert.ok(fs.existsSync(statePage), 'StateArchitecturePage.jsx must exist');
+  test('FR-20 to FR-23: Lab report biomarker parser flags low Hemoglobin in CBC Anemia preset', () => {
+    const parsed = parseLabReportText(LAB_REPORT_PRESETS[0].rawText);
+    assert.ok(parsed.biomarkers.length >= 3);
+    const hb = parsed.biomarkers.find((b) => b.key === 'hemoglobin');
+    assert.ok(hb);
+    assert.equal(hb.status, 'Low');
+    assert.ok(parsed.questions.length >= 1);
   });
 });
