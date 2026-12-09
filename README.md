@@ -9,7 +9,7 @@
 
 **MedNex** is a full-stack, ethical healthcare companion platform engineered to bridge critical clinical navigation, health literacy, and doctor triage gaps across Bangladesh, with a localized deployment focused on the **Khulna Metropolitan & Divisional area**.
 
-This repository contains the complete codebase, system architecture blueprints, database schemas, UML modeling diagrams, UI/UX wireframes, development planning, and academic deliverables for **Phase 2 (System Design & Software Architecture)** and **Phase 3 (UI/UX Design & Development Planning)**.
+This repository contains the complete codebase, system architecture blueprints, database schemas, UML modeling diagrams, UI/UX wireframes, development planning, and academic deliverables across **Phase 2 (System Design & Software Architecture)**, **Phase 3 (UI/UX Design)**, **Phase 4 / Week 06 (Backend & Database)**, and **Phase 5 / Week 07 (Frontend Development & Backend API Integration)**.
 
 ### 🌟 Core Clinical Tenets
 1. **Zero-Hallucination Verified Registry:** Doctor profiles, BMDC registration numbers, regional hospitals, and emergency ambulance contacts are sourced exclusively from authenticated registries (Khulna Medical College Hospital, Sheikh Abu Naser Specialized Hospital, Gazi Medical, City Medical).
@@ -60,8 +60,13 @@ cse4104-7f-t01-MedNex/
 │   ├── CSE4104-7F-T01_UserFlow.pdf        # End-to-End User Flow & Safety Navigation
 │   └── CSE4104-7F-T01_DevelopmentPlan.pdf # 6-Week Roadmap, Task Matrix & Tech Stack
 ├── documentation/              # Formal academic specifications & submission PDFs
-│   ├── CSE4104-7F-T01_SystemDesign.pdf # Master System Design & Architecture PDF
-│   └── CSE4104-7F-T01_UIDesign.pdf     # Master UI/UX Design & Development Plan PDF
+│   ├── CSE4104-7F-T01_FrontendProgress.pdf # Week 07 Frontend Progress & API Report
+│   ├── CSE4104-7F-T01_UI_Screenshots.pdf   # Week 07 Full UI & Responsive Screenshots PDF
+│   ├── CSE4104-7F-T01_BackendProgress.pdf  # Week 06 Backend Progress & Auth Report
+│   ├── CSE4104-7F-T01_DatabaseDesign.pdf   # PostgreSQL 9-table DDL & Data Dictionary PDF
+│   ├── CSE4104-7F-T01_SystemDesign.pdf     # Master System Design & Architecture PDF
+│   └── CSE4104-7F-T01_UIDesign.pdf         # Master UI/UX Design & Development Plan PDF
+├── screenshots/                # Week 07 Frontend Desktop, Tablet & Mobile UI screenshots
 ├── postman/                    # Postman API testing collection & environment scripts
 │   └── CSE4104-7F-T01_APICollection.json # Exported v2.1 API test collection (25+ requests)
 ├── diagrams/                   # High-resolution standalone diagram exports (PDF)
@@ -81,6 +86,9 @@ All deliverables follow the official course naming convention (`CSE4104-7F-T01_*
 
 | Deliverable | File Path | Format | Description |
 | :--- | :--- | :---: | :--- |
+| **Frontend Progress Report** | [`documentation/CSE4104-7F-T01_FrontendProgress.pdf`](./documentation/CSE4104-7F-T01_FrontendProgress.pdf) | PDF (A4) | **Phase 5 / Week 07 Report** covering Frontend Tech Stack, all 13 Completed Pages, Connected Backend APIs, JWT/RBAC Flow, Progress Matrix, Verification Screenshots & GitHub Link. |
+| **UI Implementation Screenshots** | [`documentation/CSE4104-7F-T01_UI_Screenshots.pdf`](./documentation/CSE4104-7F-T01_UI_Screenshots.pdf) | PDF (A4) | Complete 21-screen showcase covering Home, Login, Signup, Dashboard, Profile, Doctors + Leaflet Map, Symptom Triage + `<50ms` Red-Flag Modal, Lab Reports, Medicines, Emergency CPR, Recharts BMI, Admin BMDC Panel, Tablet (`768px`) & Mobile (`390px`) views. |
+| **Frontend UI & API Screenshots** | [`screenshots/`](./screenshots/) | PNG | Standalone high-resolution PNG captures of live Frontend–Backend integration, responsive layouts, and GitHub commit activity. |
 | **Backend Progress Report** | [`documentation/CSE4104-7F-T01_BackendProgress.pdf`](./documentation/CSE4104-7F-T01_BackendProgress.pdf) | PDF (A4) | **Phase 4 / Week 06 Report** covering Tech Stack, Database Summary, Implemented APIs, JWT/RBAC Auth Workflow, Progress Metrics, API Test Screenshots & GitHub Link. |
 | **Database Design Specification** | [`documentation/CSE4104-7F-T01_DatabaseDesign.pdf`](./documentation/CSE4104-7F-T01_DatabaseDesign.pdf) | PDF (A4) | Complete PostgreSQL relational schema documentation covering all 9 tables, PKs, FKs, CHECK constraints, indexes, and ER cardinality summary. |
 | **Postman API Collection** | [`postman/CSE4104-7F-T01_APICollection.json`](./postman/CSE4104-7F-T01_APICollection.json) | JSON | Postman v2.1 collection with 9 resource folders, bearer auth automation, and response verification scripts. |
@@ -158,7 +166,7 @@ The MedNex system architecture follows a decoupled 4-tier topology:
 
 ## 📅 Development Planning & Weekly Roadmap (Weeks 06–11)
 
-> **Completed Foundations:** Backend Week 06 Core Implementation (Express server, PostgreSQL/Supabase 9-table DDL with CHECK validations & RBAC, JWT/bcryptjs Auth with session revocation, Doctors, Hospitals, Ambulances, Appointments serial queue, Medicines & Drug Interactions, BMI APIs, and Postman collection) and Frontend Days 01–03 (React 18 + Vite 6 + Tailwind CSS 3 Design System, `AuthContext` & `HealthContext`).
+> **Completed Foundations:** Backend Week 06 Core Implementation (Express server, PostgreSQL/Supabase 9-table DDL with CHECK validations & RBAC, JWT/bcryptjs Auth with session revocation, Doctors, Hospitals, Ambulances, Appointments serial queue, Medicines & Drug Interactions, BMI APIs, `73/73` passing tests, and Postman collection) and **Week 07 Frontend Development & Integration** (React 18 + Vite 6 + Tailwind CSS SPA across all public, protected, and Admin RBAC routes connected to live Supabase-backed APIs, Leaflet Khulna map, Recharts BMI curve, 100–120 BPM CPR metronome, SVG Body Map, `<50ms` emergency red-flag takeover, responsive `390px`/`768px`/`1440px` layouts, and `12/12` passing frontend verification tests).
 
 | Week | Sprint Focus | Modules & Deliverables | Primary Leads |
 | :---: | :--- | :--- | :--- |
