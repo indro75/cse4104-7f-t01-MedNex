@@ -1,14 +1,14 @@
 /**
  * MedNex Authentication API Service
- * Handles user authentication, demo login, registration, and profile endpoints.
+ * Handles user registration, login, role-based demo login, profile fetch/update, and JWT logout.
  */
 
-import { apiRequest, http } from './api.js';
+import { http } from './api.js';
 import { storage, STORAGE_KEYS } from './storage.js';
 
 export const authService = {
   /**
-   * Register a new user account (FR-01, FR-02)
+   * Register a new patient account (FR-01, FR-02)
    */
   async register(userData) {
     const result = await http.post('/api/auth/register', userData);
@@ -32,10 +32,10 @@ export const authService = {
   },
 
   /**
-   * 1-Click Demo Patient authentication for evaluation and instant access
+   * 1-Click Demo Login supporting patient | doctor | admin roles
    */
-  async demoLogin() {
-    const result = await http.post('/api/auth/demo-login', {});
+  async demoLogin(role = 'patient') {
+    const result = await http.post('/api/auth/demo-login', { role });
     if (result.success && result.data?.token) {
       storage.setItem(STORAGE_KEYS.AUTH_TOKEN, result.data.token);
       storage.setItem(STORAGE_KEYS.AUTH_USER, result.data.user);
@@ -66,13 +66,15 @@ export const authService = {
   },
 
   /**
-   * Log out active session (FR-04)
+   * Log out active session and revoke JWT token on backend (FR-04)
    */
   async logout() {
     try {
-      await http.post('/api/auth/logout', {});
+      if (storage.getItem(STORAGE_KEYS.AUTH_TOKEN)) {
+        await http.post('/api/auth/logout', {});
+      }
     } catch (e) {
-      // Ignore network errors during logout
+      // Ignore network errors during logout cleanup
     } finally {
       storage.removeItem(STORAGE_KEYS.AUTH_TOKEN);
       storage.removeItem(STORAGE_KEYS.AUTH_USER);
@@ -80,16 +82,10 @@ export const authService = {
     return { success: true };
   },
 
-  /**
-   * Check if user is currently cached as logged in
-   */
   getCachedUser() {
     return storage.getItem(STORAGE_KEYS.AUTH_USER);
   },
 
-  /**
-   * Check if active token exists in storage
-   */
   getToken() {
     return storage.getItem(STORAGE_KEYS.AUTH_TOKEN);
   },

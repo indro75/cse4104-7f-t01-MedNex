@@ -1,28 +1,22 @@
 /**
- * MedNex System Health & Diagnostics API Service
- * Queries system health, database connection, and API status.
+ * MedNex System Health & Registry Diagnostics Service
  */
 
 import { http } from './api.js';
 
 export const healthService = {
-  /**
-   * Query API gateway & server health
-   */
   async getSystemHealth() {
     return await http.get('/api/health');
   },
 
-  /**
-   * Query database connection status
-   */
   async getDbHealth() {
     return await http.get('/api/health/db');
   },
 
-  /**
-   * Query root platform metadata
-   */
+  async getSeedStatus() {
+    return await http.get('/api/health/seed-status');
+  },
+
   async getRootInfo() {
     return await http.get('/');
   },

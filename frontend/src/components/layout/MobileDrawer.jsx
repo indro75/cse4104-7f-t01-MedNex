@@ -1,5 +1,5 @@
 import React from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
   X,
   HeartPulse,
@@ -12,29 +12,65 @@ import {
   PhoneCall,
   ShieldCheck,
   Building2,
-  ChevronRight,
-  Sparkles,
   User,
   LogOut,
-  Database,
+  LogIn,
+  UserPlus,
+  LayoutDashboard,
+  ShieldAlert,
 } from 'lucide-react';
 import { BANGLADESH_HOTLINES } from '../../constants/medical';
 import { useAuth } from '../../context/AuthContext';
 
 export default function MobileDrawer({ isOpen, onClose }) {
   const location = useLocation();
-  const { user, isAuthenticated, demoLogin, logout } = useAuth();
+  const navigate = useNavigate();
+  const { user, isAuthenticated, isAdmin, logout } = useAuth();
 
   if (!isOpen) return null;
 
   const menuSections = [
+    ...(isAuthenticated
+      ? [
+          {
+            title: 'My Clinical Workspace',
+            items: [
+              {
+                label: 'Patient Dashboard',
+                path: '/dashboard',
+                desc: 'Active serials & health activity log',
+                icon: LayoutDashboard,
+                badge: 'Account',
+              },
+              {
+                label: 'Clinical Profile',
+                path: '/profile',
+                desc: 'Blood group, allergies & emergency contact',
+                icon: User,
+                badge: 'FR-06',
+              },
+              ...(isAdmin
+                ? [
+                    {
+                      label: 'Admin BMDC Audit',
+                      path: '/admin',
+                      desc: 'Verify doctors & manage registry',
+                      icon: ShieldAlert,
+                      badge: 'Admin',
+                    },
+                  ]
+                : []),
+            ],
+          },
+        ]
+      : []),
     {
       title: 'Clinical Triage & Assessment',
       items: [
         {
           label: 'AI Symptom Checker',
           path: '/symptom-checker',
-          desc: 'Conversational intake & body map triage',
+          desc: 'SVG body map & <50ms Red-Flag guard',
           icon: Activity,
           badge: 'AI Triage',
         },
@@ -43,86 +79,65 @@ export default function MobileDrawer({ isOpen, onClose }) {
           path: '/report-analyzer',
           desc: 'Biomarker parsing & doctor questions',
           icon: FileText,
-          badge: 'Biomarkers',
+          badge: 'OCR',
         },
       ],
     },
     {
-      title: 'Healthcare Directory & Serials',
+      title: 'Khulna Directory & Emergency',
       items: [
         {
           label: 'Khulna Doctor Directory',
           path: '/doctors',
-          desc: 'BMDC verified specialists & serials',
+          desc: 'BMDC specialists, Leaflet Map & serials',
           icon: Stethoscope,
           badge: 'BMDC',
         },
         {
-          label: 'Emergency Hospitals & ER',
+          label: 'Emergency ER & Ambulances',
           path: '/emergency',
-          desc: 'KMCH, Sheikh Abu Naser, 24/7 ICU',
-          icon: Building2,
-          badge: '24/7 ER',
-        },
-        {
-          label: 'Ambulance Fleets',
-          path: '/emergency',
-          desc: 'ICU, BLS & Oxygen transport',
+          desc: '24/7 ICU fleets, KMCH & 999 hotline',
           icon: Ambulance,
-          badge: 'Dispatch',
+          badge: '24/7 ER',
         },
       ],
     },
     {
-      title: 'First Aid & Preventive Care',
+      title: 'First Aid, Medicines & Vitals',
       items: [
         {
           label: 'First Aid & CPR Metronome',
           path: '/first-aid',
           desc: 'Audio 100-120 BPM CPR pacing',
           icon: HeartPulse,
-          badge: 'Life Support',
+          badge: 'CPR',
         },
         {
-          label: 'Medicine & Drug Checker',
+          label: 'Medicines & Interactions',
           path: '/medicines',
-          desc: 'Bangladeshi drugs & interactions',
+          desc: 'Bangladeshi drugs & contraindications',
           icon: Pill,
-          badge: 'Safety',
+          badge: 'Pharma',
         },
         {
-          label: 'BMI & Vitals Monitoring',
+          label: 'BMI & Longitudinal Vitals',
           path: '/fitness',
-          desc: 'WHO weight classification & trends',
+          desc: 'Recharts BMI curve & WHO score',
           icon: Scale,
-          badge: 'WHO Vitals',
-        },
-      ],
-    },
-    {
-      title: 'Architecture & State Stores',
-      items: [
-        {
-          label: 'State & API Architecture',
-          path: '/state-architecture',
-          desc: 'AuthContext, HealthContext & Timeline',
-          icon: Database,
-          badge: 'Day 03',
-        },
-        {
-          label: 'UI Library & Primitives',
-          path: '/design-system',
-          desc: 'Standardized badges, modals, alerts & pain slider',
-          icon: Sparkles,
-          badge: 'Day 02',
+          badge: 'BMI',
         },
       ],
     },
   ];
 
+  const handleLogout = async () => {
+    await logout();
+    onClose();
+    navigate('/login');
+  };
+
   return (
     <div className="fixed inset-0 z-50 overflow-hidden xl:hidden" role="dialog" aria-modal="true">
-      {/* Backdrop */}
       <div
         className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs transition-opacity duration-300"
         onClick={onClose}
@@ -152,53 +167,49 @@ export default function MobileDrawer({ isOpen, onClose }) {
             </button>
           </div>
 
-          {/* User Profile Card / Demo Login in Drawer */}
+          {/* Auth Controls / User Profile Card */}
           <div className="p-4 bg-slate-50 border-b border-slate-200">
             {isAuthenticated && user ? (
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2.5">
-                  <div className="w-10 h-10 rounded-full bg-sky-600 text-white font-bold flex items-center justify-center">
+                  <div className="w-10 h-10 rounded-full bg-teal-600 text-white font-bold flex items-center justify-center">
                     {user.name?.charAt(0) || 'P'}
                   </div>
                   <div>
                     <h3 className="font-bold text-xs text-slate-900">{user.name}</h3>
                     <p className="text-[11px] text-slate-500">{user.email}</p>
                     <span className="inline-block mt-0.5 text-[10px] font-bold bg-sky-100 text-sky-800 px-1.5 py-0.2 rounded">
-                      Blood: {user.blood_group || 'B+'}
+                      {user.role?.toUpperCase()} • {user.blood_group || 'B+'}
                     </span>
                   </div>
                 </div>
                 <button
                   type="button"
-                  onClick={() => {
-                    logout();
-                    onClose();
-                  }}
-                  className="p-1.5 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 transition-colors"
+                  onClick={handleLogout}
+                  className="p-2 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 transition-colors"
                   title="Logout"
                 >
                   <LogOut className="w-4 h-4" />
                 </button>
               </div>
             ) : (
-              <div className="flex items-center justify-between">
-                <div>
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
-                    Session Status
-                  </span>
-                  <p className="text-xs font-semibold text-slate-800">Guest Access</p>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => {
-                    demoLogin();
-                    onClose();
-                  }}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold shadow-xs transition-colors"
+              <div className="grid grid-cols-2 gap-2">
+                <Link
+                  to="/login"
+                  onClick={onClose}
+                  className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-white border border-slate-300 text-slate-800 text-xs font-bold"
                 >
-                  <User className="w-3.5 h-3.5" />
-                  <span>Demo Login</span>
-                </button>
+                  <LogIn className="w-3.5 h-3.5 text-sky-600" />
+                  <span>Sign In</span>
+                </Link>
+                <Link
+                  to="/signup"
+                  onClick={onClose}
+                  className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-teal-600 text-white text-xs font-bold"
+                >
+                  <UserPlus className="w-3.5 h-3.5" />
+                  <span>Sign Up</span>
+                </Link>
               </div>
             )}
           </div>
@@ -216,7 +227,7 @@ export default function MobileDrawer({ isOpen, onClose }) {
               </div>
               <a
                 href={`tel:${BANGLADESH_HOTLINES.NATIONAL_EMERGENCY}`}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-red-600 text-white text-xs font-bold shadow-xs hover:bg-red-700 active:scale-95 transition-all"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-red-600 text-white text-xs font-bold shadow-xs hover:bg-red-700"
               >
                 <PhoneCall className="w-3.5 h-3.5" />
                 <span>Call 999</span>
@@ -224,7 +235,7 @@ export default function MobileDrawer({ isOpen, onClose }) {
             </div>
           </div>
 
-          {/* Navigation Links by Sections */}
+          {/* Navigation Links */}
           <div className="p-4 space-y-4 flex-1 overflow-y-auto">
             {menuSections.map((sec, idx) => (
               <div key={idx} className="space-y-1.5">
@@ -263,7 +274,7 @@ export default function MobileDrawer({ isOpen, onClose }) {
                             </div>
                           </div>
                         </div>
-                        <span className="text-[9px] font-semibold px-1.5 py-0.5 rounded-full bg-slate-100 text-slate-600 group-hover:bg-sky-50 group-hover:text-sky-700">
+                        <span className="text-[9px] font-semibold px-1.5 py-0.5 rounded-full bg-slate-100 text-slate-600">
                           {item.badge}
                         </span>
                       </Link>
@@ -274,14 +285,14 @@ export default function MobileDrawer({ isOpen, onClose }) {
             ))}
           </div>
 
-          {/* Drawer Footer Notice */}
+          {/* Drawer Footer */}
           <div className="p-4 border-t border-slate-200 bg-slate-50/70 text-[11px] text-slate-500">
             <div className="flex items-center gap-1.5 font-semibold text-slate-700 mb-1">
               <ShieldCheck className="w-3.5 h-3.5 text-sky-600" />
               <span>BMDC Verified Directory</span>
             </div>
             <p className="line-clamp-2">
-              Chambers at KMCH, Sheikh Abu Naser, Gazi Medical, and regional Khulna facilities.
+              KMCH, Sheikh Abu Naser, Gazi Medical & regional Khulna chambers.
             </p>
           </div>
         </div>
